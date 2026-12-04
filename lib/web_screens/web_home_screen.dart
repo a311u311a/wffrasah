@@ -705,7 +705,7 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
 
           final width = constraints.maxWidth;
           final columns = ResponsiveGrid.couponColumnsForWidth(width);
-          final visibleCoupons = sectionCoupons.take(columns * 2).toList();
+          final visibleCoupons = sectionCoupons.take(columns * 5).toList();
           final storesMap = _storesMap;
           final spacing = ResponsiveGrid.spacingForWidth(width);
 

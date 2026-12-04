@@ -486,6 +486,27 @@ class _WebStoreDetailScreenState extends State<WebStoreDetailScreen>
           _buildStoreOffersGrid(),
           const SizedBox(height: 24),
         ],
+        Row(
+          children: [
+            Icon(Icons.shopping_bag_rounded, color: Constants.primaryColor),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                webText(context, 'عروض علي إكسبرس', 'AliExpress deals'),
+                style: const TextStyle(
+                  fontFamily: 'Tajawal',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pushNamed(context, '/aliexpress'),
+              child: Text(webText(context, 'عرض الكل', 'View all')),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
         WebAliProductsGrid(items: _aliProducts),
       ],
     );
