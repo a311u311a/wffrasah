@@ -7,12 +7,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../web_widgets/admin_section_chrome.dart';
 import '../constants.dart';
+import '../models/coupon.dart';
 import '../screens/login_signup/widgets/snackbar.dart';
 import '../web_widgets/responsive_layout.dart';
 import '../web_widgets/web_navigation_bar.dart';
 import '../web_widgets/web_footer.dart';
 import '../web_widgets/web_i18n.dart';
-import '../../utils/expiry.dart';
+import '../utils/expiry.dart';
 
 /// صفحة إدارة الكوبونات على الويب
 class WebAdminCouponsScreen extends StatefulWidget {
@@ -173,7 +174,7 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
       _discountPercentCtrl.text = (coupon['discount_percent'] ?? '').toString();
       _termsArCtrl.text = (coupon['terms_ar'] ?? '').toString();
       _termsEnCtrl.text = (coupon['terms_en'] ?? '').toString();
-      _selectedCouponType = _normalizeCouponType(coupon['coupon_type']);
+      _selectedCouponType = Coupon.normalizeCouponType(coupon['coupon_type']);
       _selectedIsActive = _parseBool(coupon['is_active'], fallback: true);
       _selectedStoreId = (coupon['store_id'] ?? '').toString();
       _selectedProviderId = coupon['provider_id']?.toString();
@@ -294,7 +295,7 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
                             context, 'رابط الموقع (Web Link)', 'Website Link'),
                         Icons.language_outlined),
                     _buildCouponTypePicker(setStateDialog),
-                    if (_selectedCouponType != 'offer')
+                    if (Coupon.hasDiscountValue(_selectedCouponType))
                       _inputField(
                         _discountPercentCtrl,
                         _selectedCouponType == 'cashback'
@@ -924,6 +925,7 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
       'cashback': webText(context, 'رصيد مسترجع', 'Cashback'),
       'offer': webText(context, 'عرض', 'Offer'),
       'extra_discount': webText(context, 'خصم إضافي', 'Extra discount'),
+      'free_shipping': webText(context, 'شحن مجانًا', 'Free shipping'),
     };
 
     return Padding(
@@ -979,7 +981,7 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
           if (value == null) return;
           setStateDialog(() {
             _selectedCouponType = value;
-            if (value == 'offer') _discountPercentCtrl.clear();
+            if (!Coupon.hasDiscountValue(value)) _discountPercentCtrl.clear();
           });
         },
       ),
@@ -1143,9 +1145,9 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
           .map((c) => c.text.trim())
           .where((t) => t.isNotEmpty)
           .toList();
-      final discountPercent = _selectedCouponType == 'offer'
-          ? null
-          : _normalizeNumberText(_discountPercentCtrl.text);
+      final discountPercent = Coupon.hasDiscountValue(_selectedCouponType)
+          ? _normalizeNumberText(_discountPercentCtrl.text)
+          : null;
 
       final payload = {
         'code': _couponCodeCtrl.text.trim(),
@@ -1197,8 +1199,8 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
           isTypeConstraintError
               ? webText(
                   context,
-                  'يرجى تشغيل ملف add_extra_discount_coupon_type.sql في Supabase أولاً',
-                  'Run add_extra_discount_coupon_type.sql in Supabase first',
+                  'يرجى تشغيل ملف add_free_shipping_coupon_type.sql في Supabase أولاً',
+                  'Run add_free_shipping_coupon_type.sql in Supabase first',
                 )
               : isNumericRangeError
                   ? webText(
@@ -1256,28 +1258,6 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
         }
       }
     }
-  }
-
-  String _normalizeCouponType(dynamic value) {
-    final text = (value ?? '').toString().trim().toLowerCase();
-    if (text == 'رصيد مسترجع' ||
-        text == 'رصيد' ||
-        text == 'cash back' ||
-        text == 'cash-back') {
-      return 'cashback';
-    }
-    if (text == 'عرض' || text == 'offer') return 'offer';
-    if (text == 'خصم إضافي' ||
-        text == 'خصم اضافي' ||
-        text == 'extra discount' ||
-        text == 'extra_discount') {
-      return 'extra_discount';
-    }
-    if (text == 'خصم' || text == 'كوبون خصم') return 'coupon';
-    if (text == 'cashback' || text == 'offer' || text == 'extra_discount') {
-      return text;
-    }
-    return 'coupon';
   }
 
   String _normalizeNumberText(String value) {
@@ -1692,7 +1672,7 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
         final storeName = storesMap[storeId] ?? storeId;
         final expiryDateString = coupon['expiry_date'];
         final discountPercent = (coupon['discount_percent'] ?? '').toString();
-        final couponType = _normalizeCouponType(coupon['coupon_type']);
+        final couponType = Coupon.normalizeCouponType(coupon['coupon_type']);
         final isActive = _parseBool(coupon['is_active'], fallback: true);
 
         DateTime? expiryDate;
@@ -1844,28 +1824,30 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
                 Expanded(
                   child: _adminInfoBadge(_couponTypeLabel(couponType)),
                 ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _adminInfoBadge(
-                    discountPercent.trim().isEmpty
-                        ? webText(
-                            context,
-                            couponType == 'extra_discount'
-                                ? 'المبلغ غير محدد'
-                                : 'خصم غير محدد',
-                            couponType == 'extra_discount'
-                                ? 'Amount not set'
-                                : 'Discount not set')
-                        : webText(
-                            context,
-                            couponType == 'extra_discount'
-                                ? 'خصم $discountPercent ر.س'
-                                : 'خصم $discountPercent%',
-                            couponType == 'extra_discount'
-                                ? '$discountPercent SAR discount'
-                                : '$discountPercent% discount'),
+                if (couponType != 'free_shipping') ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _adminInfoBadge(
+                      discountPercent.trim().isEmpty
+                          ? webText(
+                              context,
+                              couponType == 'extra_discount'
+                                  ? 'المبلغ غير محدد'
+                                  : 'خصم غير محدد',
+                              couponType == 'extra_discount'
+                                  ? 'Amount not set'
+                                  : 'Discount not set')
+                          : webText(
+                              context,
+                              couponType == 'extra_discount'
+                                  ? 'خصم $discountPercent ر.س'
+                                  : 'خصم $discountPercent%',
+                              couponType == 'extra_discount'
+                                  ? '$discountPercent SAR discount'
+                                  : '$discountPercent% discount'),
+                    ),
                   ),
-                ),
+                ],
                 const SizedBox(width: 8),
                 Expanded(
                   child: _adminInfoBadge(
@@ -2083,6 +2065,8 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
         return webText(context, 'رصيد مسترجع', 'Cashback');
       case 'offer':
         return webText(context, 'عرض', 'Offer');
+      case 'free_shipping':
+        return webText(context, 'شحن مجانًا', 'Free shipping');
       case 'extra_discount':
         return webText(context, 'خصم إضافي', 'Extra discount');
       default:

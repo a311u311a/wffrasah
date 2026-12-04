@@ -26,7 +26,7 @@ BEGIN
 
   ALTER TABLE public.coupons
   ADD CONSTRAINT coupons_coupon_type_check
-  CHECK (coupon_type IN ('coupon', 'cashback', 'offer', 'extra_discount'));
+  CHECK (coupon_type IN ('coupon', 'cashback', 'offer', 'extra_discount', 'free_shipping'));
 END $$;
 
 CREATE INDEX IF NOT EXISTS idx_coupons_coupon_type

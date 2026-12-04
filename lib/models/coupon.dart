@@ -89,7 +89,7 @@ class Coupon {
     final storeNameEn = _asString(row['store_name_en'] ?? row['store_name']);
     final storeImage = _asString(row['store_image']);
     final discountPercent = _asString(row['discount_percent']);
-    final couponType = _normalizeCouponType(row['coupon_type']);
+    final couponType = normalizeCouponType(row['coupon_type']);
     final termsAr = _asString(row['terms_ar'] ?? row['terms']);
     final termsEn = _asString(row['terms_en'] ?? row['terms']);
     final isActive = _parseBool(row['is_active'], fallback: true);
@@ -222,7 +222,10 @@ class Coupon {
     return fallback;
   }
 
-  static String _normalizeCouponType(dynamic v) {
+  static bool hasDiscountValue(String couponType) =>
+      couponType != 'offer' && couponType != 'free_shipping';
+
+  static String normalizeCouponType(dynamic v) {
     final value = _asString(v).toLowerCase();
     if (value == 'رصيد مسترجع' ||
         value == 'رصيد' ||
@@ -237,8 +240,14 @@ class Coupon {
         value == 'extra_discount') {
       return 'extra_discount';
     }
-    if (value == 'خصم' || value == 'كوبون خصم') return 'coupon';
-    if (value == 'cashback' || value == 'offer' || value == 'extra_discount') {
+    if (value == 'شحن مجانًا' ||
+        value == 'شحن مجانا' ||
+        value == 'شحن مجاني' ||
+        value == 'free shipping' ||
+        value == 'free_shipping') {
+      return 'free_shipping';
+    }
+    if (value == 'cashback') {
       return value;
     }
     return 'coupon';

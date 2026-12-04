@@ -67,6 +67,8 @@ class _WebCouponCardState extends State<WebCouponCard> {
         return 'رصيد';
       case 'offer':
         return 'عرض';
+      case 'free_shipping':
+        return 'شحن مجانًا';
       case 'extra_discount':
         return 'خصم إضافي';
       default:
@@ -860,22 +862,28 @@ class _DiscountRibbon extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                             ],
-                            Transform.translate(
-                              offset: title == 'خصم إضافي'
-                                  ? const Offset(0, 2)
-                                  : Offset.zero,
-                              child: Text(
-                                value,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontFamily: 'Tajawal',
-                                  fontSize: 38,
-                                  fontWeight: FontWeight.w900,
-                                  height: 1,
+                            if (title == 'شحن مجانًا')
+                              const Icon(Icons.local_shipping_rounded,
+                                  color: Colors.white, size: 22)
+                            else
+                              Transform.translate(
+                                offset: title == 'خصم إضافي'
+                                    ? const Offset(0, 2)
+                                    : Offset.zero,
+                                child: Text(
+                                  value,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: 'Tajawal',
+                                    fontSize: 38,
+                                    fontWeight: FontWeight.w900,
+                                    height: 1,
+                                  ),
                                 ),
                               ),
-                            ),
-                            if (title != 'عرض' && title != 'خصم إضافي')
+                            if (title != 'عرض' &&
+                                title != 'خصم إضافي' &&
+                                title != 'شحن مجانًا')
                               const Text(
                                 '%',
                                 style: TextStyle(
