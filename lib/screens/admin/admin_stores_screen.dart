@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../constants.dart';
+import '../../models/store.dart';
+import '../../widgets/store_categories_field.dart';
 import '../login_signup/widgets/snackbar.dart';
 
 class AdminStoresScreen extends StatefulWidget {
@@ -24,7 +26,7 @@ class _AdminStoresScreenState extends State<AdminStoresScreen> {
 
   String? _editingId; // primary key (UUID text) في جدول stores
   String? _editingImageUrl;
-  String? _selectedCategoryId;
+  List<String> _selectedCategoryIds = [];
   String? _selectedProviderId;
   XFile? _pickedStoreImageFile;
   bool _isSaving = false;
@@ -54,7 +56,7 @@ class _AdminStoresScreenState extends State<AdminStoresScreen> {
     _storeDescArCtrl.clear();
     _storeDescEnCtrl.clear();
     _pickedStoreImageFile = null;
-    _selectedCategoryId = null;
+    _selectedCategoryIds = [];
     _selectedProviderId = null;
   }
 
@@ -117,7 +119,7 @@ class _AdminStoresScreenState extends State<AdminStoresScreen> {
           (store['description_ar'] ?? store['description'] ?? '').toString();
       _storeDescEnCtrl.text = (store['description_en'] ?? '').toString();
       _editingImageUrl = (store['image'] ?? '').toString();
-      _selectedCategoryId = store['category_id']?.toString();
+      _selectedCategoryIds = Store.categoryIdsOf(store);
       _selectedProviderId = store['provider_id']?.toString();
     }
 
@@ -229,46 +231,13 @@ class _AdminStoresScreenState extends State<AdminStoresScreen> {
                                   final categories = snapshot.data ?? [];
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 16),
-                                    child: DropdownButtonFormField<String>(
-                                      initialValue: categories.any((category) =>
-                                              category['id'].toString() ==
-                                              _selectedCategoryId)
-                                          ? _selectedCategoryId
-                                          : null,
-                                      decoration: InputDecoration(
-                                        prefixIcon: Icon(
-                                          Icons.category_outlined,
-                                          color: Constants.primaryColor,
-                                        ),
-                                        labelText: 'الفئة',
-                                        filled: true,
-                                        fillColor: Colors.grey[50],
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                      ),
-                                      hint: const Text('اختر فئة المتجر'),
-                                      items: categories
-                                          .map((category) =>
-                                              DropdownMenuItem<String>(
-                                                value:
-                                                    category['id'].toString(),
-                                                child: Text(
-                                                  (category['name_ar'] ??
-                                                          category['name'] ??
-                                                          category['name_en'] ??
-                                                          '')
-                                                      .toString(),
-                                                ),
-                                              ))
-                                          .toList(),
-                                      onChanged: (value) => setStateSheet(
-                                          () => _selectedCategoryId = value),
-                                      validator: (value) => value == null
-                                          ? 'اختر فئة المتجر'
-                                          : null,
+                                    child: StoreCategoriesField(
+                                      categories: categories,
+                                      initialIds: _selectedCategoryIds,
+                                      onChanged: (ids) =>
+                                          _selectedCategoryIds = ids,
+                                      label: 'فئات المتجر (اختر فئة أو أكثر)',
+                                      requiredMessage: 'اختر فئة المتجر',
                                     ),
                                   );
                                 },
@@ -460,7 +429,7 @@ class _AdminStoresScreenState extends State<AdminStoresScreen> {
         'description': _storeDescArCtrl.text.trim(),
 
         'image': finalImageUrl ?? '',
-        'category_id': _selectedCategoryId,
+        'category_ids': _selectedCategoryIds,
         'provider_id': _selectedProviderId,
       };
 

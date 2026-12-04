@@ -150,7 +150,7 @@ class UnifiedSearchService {
 
   static bool _matchesStoreCategory(Store store, String? categoryId) {
     if (categoryId == null || categoryId.isEmpty) return true;
-    return store.categoryId?.trim() == categoryId;
+    return store.categoryIds.contains(categoryId);
   }
 
   static bool _matchesCouponCategory(
@@ -159,7 +159,7 @@ class UnifiedSearchService {
     String? categoryId,
   ) {
     if (categoryId == null || categoryId.isEmpty) return true;
-    return store?.categoryId?.trim() == categoryId;
+    return store?.categoryIds.contains(categoryId) ?? false;
   }
 
   static bool _matchesOfferCategory(
@@ -169,7 +169,7 @@ class UnifiedSearchService {
   ) {
     if (categoryId == null || categoryId.isEmpty) return true;
     return offer.categoryId.trim() == categoryId ||
-        store?.categoryId?.trim() == categoryId;
+        (store?.categoryIds.contains(categoryId) ?? false);
   }
 
   static Map<String, Store> _storesByKey(List<Store> stores) {

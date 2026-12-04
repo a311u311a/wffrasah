@@ -6,6 +6,7 @@ import 'package:flutter_svg/svg.dart';
 import '../constants.dart';
 import '../localization/app_localizations.dart';
 import '../models/category.dart';
+import '../models/store.dart';
 import '../services/stores_changes.dart';
 import 'app_responsive.dart';
 import 'error_message.dart';
@@ -80,16 +81,12 @@ class _CategoryListState extends State<CategoryList> {
     }
 
     final results = await Future.wait([
-      supabase.from('stores').select('category_id'),
+      supabase.from('stores').select(),
       supabase.from('categories').select(),
     ]).timeout(const Duration(seconds: 12));
 
     final storeRows = (results[0] as List).cast<Map<String, dynamic>>();
-    final activeCategoryIds = storeRows
-        .map((data) => data['category_id']?.toString().trim())
-        .whereType<String>()
-        .where((id) => id.isNotEmpty)
-        .toSet();
+    final activeCategoryIds = storeRows.expand(Store.categoryIdsOf).toSet();
     final categoryRows = (results[1] as List).cast<Map<String, dynamic>>();
 
     return categoryRows

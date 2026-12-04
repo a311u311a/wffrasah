@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../web_widgets/admin_section_chrome.dart';
 import '../constants.dart';
+import '../models/store.dart';
+import '../widgets/store_categories_field.dart';
 import '../screens/login_signup/widgets/snackbar.dart';
 import '../web_widgets/responsive_layout.dart';
 import '../web_widgets/web_navigation_bar.dart';
@@ -39,8 +41,8 @@ class _WebAdminStoresScreenState extends State<WebAdminStoresScreen> {
   Uint8List? _pickedImageBytes;
   bool _isSaving = false;
 
-  // الفئة المختارة
-  String? _selectedCategoryId;
+  // الفئات المختارة
+  List<String> _selectedCategoryIds = [];
   List<Map<String, dynamic>> _categories = [];
   String? _selectedProviderId;
   List<Map<String, dynamic>> _providers = [];
@@ -114,7 +116,7 @@ class _WebAdminStoresScreenState extends State<WebAdminStoresScreen> {
     _storeDescEnCtrl.clear();
     _pickedStoreImageFile = null;
     _pickedImageBytes = null;
-    _selectedCategoryId = null;
+    _selectedCategoryIds = [];
     _selectedProviderId = null;
   }
 
@@ -161,7 +163,7 @@ class _WebAdminStoresScreenState extends State<WebAdminStoresScreen> {
           (store['description_ar'] ?? store['description'] ?? '').toString();
       _storeDescEnCtrl.text = (store['description_en'] ?? '').toString();
       _editingImageUrl = (store['image'] ?? '').toString();
-      _selectedCategoryId = store['category_id']?.toString();
+      _selectedCategoryIds = Store.categoryIdsOf(store);
       _selectedProviderId = store['provider_id']?.toString();
     }
 
@@ -218,20 +220,14 @@ class _WebAdminStoresScreenState extends State<WebAdminStoresScreen> {
                   children: [
                     const SizedBox(height: 10),
 
-                    // صورة المتجر + اختيار الفئة
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // صورة المتجر
-                        Expanded(
-                          child: _imagePickerCard(setStateDialog),
-                        ),
-                        const SizedBox(width: 12),
-                        // اختيار الفئة
-                        Expanded(
-                          child: _categoryDropdown(setStateDialog),
-                        ),
-                      ],
+                    _imagePickerCard(setStateDialog),
+                    const SizedBox(height: 16),
+                    StoreCategoriesField(
+                      categories: _categories,
+                      initialIds: _selectedCategoryIds,
+                      onChanged: (ids) => _selectedCategoryIds = ids,
+                      label: webText(context, 'فئات المتجر (اختر فئة أو أكثر)',
+                          'Store Categories (choose one or more)'),
                     ),
                     const SizedBox(height: 12),
                     _providerDropdown(setStateDialog),
@@ -414,91 +410,6 @@ class _WebAdminStoresScreenState extends State<WebAdminStoresScreen> {
     );
   }
 
-  /// Dropdown لاختيار الفئة
-  Widget _categoryDropdown(StateSetter setStateDialog) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.grey[50],
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey[200]!),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.category_rounded,
-                  color: Constants.primaryColor, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                webText(context, 'الفئة', 'Category'),
-                style: TextStyle(
-                  fontFamily: _font,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.grey[900],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.grey[200]!),
-            ),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: _selectedCategoryId,
-                isExpanded: true,
-                hint: Text(
-                  webText(context, 'اختر الفئة', 'Choose Category'),
-                  style: TextStyle(
-                    fontFamily: _font,
-                    color: Colors.grey[500],
-                  ),
-                ),
-                items: [
-                  DropdownMenuItem<String>(
-                    value: null,
-                    child: Text(
-                      webText(context, 'بدون فئة', 'No Category'),
-                      style: TextStyle(
-                        fontFamily: _font,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                  ),
-                  ..._categories.map((cat) {
-                    final id = cat['id'].toString();
-                    final name =
-                        (cat['name_ar'] ?? cat['name'] ?? '').toString();
-                    return DropdownMenuItem<String>(
-                      value: id,
-                      child: Text(
-                        name,
-                        style: TextStyle(
-                          fontFamily: _font,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.grey[800],
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-                onChanged: (value) {
-                  setStateDialog(() => _selectedCategoryId = value);
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _providerDropdown(StateSetter setStateDialog) {
     return DropdownButtonFormField<String>(
       initialValue:
@@ -610,7 +521,7 @@ class _WebAdminStoresScreenState extends State<WebAdminStoresScreen> {
         'name': _storeNameArCtrl.text.trim(),
         'description': _storeDescArCtrl.text.trim(),
         'image': finalImageUrl ?? '',
-        'category_id': _selectedCategoryId,
+        'category_ids': _selectedCategoryIds,
         'provider_id': _selectedProviderId,
       };
 

@@ -104,8 +104,9 @@ class _StoresListState extends State<StoresList> {
           final slug = (data['slug'] ?? '').toString().trim();
           final selectedCategoryId = widget.selectedCategoryId?.trim();
           if (selectedCategoryId != null && selectedCategoryId.isNotEmpty) {
-            final categoryId = (data['category_id'] ?? '').toString().trim();
-            if (categoryId != selectedCategoryId) return false;
+            if (!Store.categoryIdsOf(data).contains(selectedCategoryId)) {
+              return false;
+            }
           }
 
           if (widget.onlyStoresWithCoupons &&

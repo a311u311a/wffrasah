@@ -109,10 +109,8 @@ class _WebStoresScreenState extends State<WebStoresScreen> {
           .toList();
 
       // الفئة اللي ما فيها متاجر ظاهرة ما تنعرض.
-      final activeCategoryIds = loadedStores
-          .map((store) => store.categoryId?.trim() ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
+      final activeCategoryIds =
+          loadedStores.expand((store) => store.categoryIds).toSet();
       final loadedCategories = categoriesData
           .map((cat) => Category.fromSupabase(cat, langCode))
           .where((cat) => activeCategoryIds.contains(cat.id))
@@ -152,7 +150,7 @@ class _WebStoresScreenState extends State<WebStoresScreen> {
 
     if (selectedCategoryId != null) {
       result = result
-          .where((store) => store.categoryId == selectedCategoryId)
+          .where((store) => store.categoryIds.contains(selectedCategoryId))
           .toList();
     }
 

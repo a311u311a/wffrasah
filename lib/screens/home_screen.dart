@@ -1116,7 +1116,7 @@ class _CategoryStoreCouponsFallback extends StatelessWidget {
     final categoryId = selectedCategoryId.trim();
     final categoryStores = rows.stores
         .map((row) => Store.fromSupabase(row, langCode))
-        .where((store) => store.categoryId?.trim() == categoryId)
+        .where((store) => store.categoryIds.contains(categoryId))
         .toList();
     final storesByKey = <String, Store>{};
     for (final store in categoryStores) {
@@ -1463,7 +1463,7 @@ class _HomeDealsListState extends State<_HomeDealsList> {
 
   bool _matchesSelectedCategory(Store? store, String? selectedCategoryId) {
     if (selectedCategoryId == null || selectedCategoryId.isEmpty) return true;
-    return store?.categoryId?.trim() == selectedCategoryId;
+    return store?.categoryIds.contains(selectedCategoryId) ?? false;
   }
 
   Map<String, dynamic> _withStoreData(

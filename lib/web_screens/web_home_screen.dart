@@ -105,10 +105,8 @@ class _WebHomeScreenState extends State<WebHomeScreen> {
             .where((item) => !item.isExpired)
             .toList();
         // الفئة اللي ما فيها متاجر ظاهرة ما تنعرض.
-        final activeCategoryIds = loadedStores
-            .map((store) => store.categoryId?.trim() ?? '')
-            .where((id) => id.isNotEmpty)
-            .toSet();
+        final activeCategoryIds =
+            loadedStores.expand((store) => store.categoryIds).toSet();
         categories = data.categories
             .map((item) => Category.fromSupabase(item, langCode))
             .where((category) => activeCategoryIds.contains(category.id))

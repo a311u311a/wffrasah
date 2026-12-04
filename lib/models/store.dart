@@ -9,7 +9,7 @@ class Store {
   final String descriptionAr;
   final String descriptionEn;
   final String image;
-  final String? categoryId; // ✅ الفئة
+  final List<String> categoryIds; // ✅ فئات المتجر (الأولى هي الأساسية)
 
   Store({
     required this.id,
@@ -21,7 +21,7 @@ class Store {
     required this.descriptionAr,
     required this.descriptionEn,
     required this.image,
-    this.categoryId,
+    this.categoryIds = const [],
   });
 
   /// ✅ مفتاح الربط الموحّد:
@@ -29,6 +29,16 @@ class Store {
   String get key => (slug.trim().isNotEmpty) ? slug.trim() : id;
 
   bool get hasSlug => slug.trim().isNotEmpty;
+
+  /// فئات المتجر من صف الداتابيس. الصفوف اللي ما فيها category_ids
+  /// ترجع لفئتها الوحيدة category_id.
+  static List<String> categoryIdsOf(Map<String, dynamic> data) {
+    final ids = data['category_ids'];
+    return (ids is List ? ids : [data['category_id']])
+        .map((id) => (id ?? '').toString().trim())
+        .where((id) => id.isNotEmpty)
+        .toList();
+  }
 
   factory Store.fromSupabase(Map<String, dynamic> data, String langCode) {
     final id = (data['id'] ?? '').toString().trim();
@@ -62,7 +72,7 @@ class Store {
       descriptionAr: dAr,
       descriptionEn: dEn,
       image: (data['image'] ?? '').toString().trim(),
-      categoryId: data['category_id']?.toString(),
+      categoryIds: categoryIdsOf(data),
     );
   }
 
@@ -74,7 +84,7 @@ class Store {
       'description_en': descriptionEn,
       'image': image,
       'slug': slug,
-      'category_id': categoryId,
+      'category_ids': categoryIds,
     };
   }
 }
