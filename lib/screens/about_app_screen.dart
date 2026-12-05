@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../constants.dart';
 import '../localization/app_localizations.dart';
+import '../web_widgets/web_i18n.dart';
 
 class AboutAppScreen extends StatefulWidget {
   const AboutAppScreen({super.key});
@@ -13,7 +14,7 @@ class AboutAppScreen extends StatefulWidget {
 
 class _AboutAppScreenState extends State<AboutAppScreen> {
   String _version = '';
-  final String _appName = 'وفرها صح';
+  String get _appName => webText(context, 'وفرها صح', 'Wffrha Sah');
 
   @override
   void initState() {

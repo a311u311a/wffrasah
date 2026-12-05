@@ -8,6 +8,7 @@ import '../models/store.dart';
 import 'app_responsive.dart';
 import 'error_message.dart';
 import 'loading_indicator.dart';
+import '../web_widgets/web_i18n.dart';
 
 class StoresList extends StatefulWidget {
   final Function(String?) onStoreSelected;
@@ -153,7 +154,8 @@ class _StoresListState extends State<StoresList> {
             debugPrint('StoresList loading failed: ${snapshot.error}');
             return ErrorMessage(
               message: kDebugMode
-                  ? 'خطأ تحميل المتاجر: ${snapshot.error}'
+                  ? webText(context, 'خطأ تحميل المتاجر: ${snapshot.error}',
+                      "Couldn't load stores: ${snapshot.error}")
                   : (localizations?.translate('error_loading_stores') ??
                       'Error loading stores'),
             );

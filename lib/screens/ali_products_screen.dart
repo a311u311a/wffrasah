@@ -5,6 +5,7 @@ import '../models/ali_product.dart';
 import '../services/ali_products_service.dart';
 import '../widgets/ali_product_card.dart';
 import '../widgets/ali_category_chips.dart';
+import '../web_widgets/web_i18n.dart';
 
 /// كل عروض علي إكسبرس، مع فلترة حسب الفئة.
 class AliProductsScreen extends StatefulWidget {
@@ -44,8 +45,8 @@ class _AliProductsScreenState extends State<AliProductsScreen> {
         elevation: 0,
         centerTitle: true,
         foregroundColor: Constants.textColor,
-        title: const Text(
-          'عروض علي إكسبرس',
+        title: Text(
+          webText(context, 'عروض علي إكسبرس', 'AliExpress deals'),
           style: TextStyle(
             fontFamily: 'Tajawal',
             fontWeight: FontWeight.w900,
@@ -54,7 +55,7 @@ class _AliProductsScreenState extends State<AliProductsScreen> {
         ),
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: webTextDirection(context),
         child: Column(
           children: [
             const SizedBox(height: 10),
@@ -84,13 +85,16 @@ class _AliProductsScreenState extends State<AliProductsScreen> {
                     if (items.isEmpty) {
                       return ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        children: const [
+                        children: [
                           SizedBox(height: 120),
                           Icon(Icons.shopping_bag_outlined,
                               size: 48, color: Constants.disabledTextColor),
                           SizedBox(height: 12),
                           Text(
-                            'لا توجد عروض من علي إكسبرس في هذه الفئة حالياً',
+                            webText(
+                                context,
+                                'لا توجد عروض من علي إكسبرس في هذه الفئة حالياً',
+                                'No AliExpress deals in this category right now'),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontFamily: 'Tajawal',
@@ -103,7 +107,8 @@ class _AliProductsScreenState extends State<AliProductsScreen> {
                     final width = MediaQuery.sizeOf(context).width;
                     final columns = width >= 900 ? 4 : (width >= 600 ? 3 : 2);
                     // الصورة مربعة بعرض البطاقة، والباقي (العنوان والسعر والزر) ثابت.
-                    final cellWidth = (width - 28 - 12 * (columns - 1)) / columns;
+                    final cellWidth =
+                        (width - 28 - 12 * (columns - 1)) / columns;
                     final cellHeight = cellWidth + 140;
                     return CustomScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -119,8 +124,7 @@ class _AliProductsScreenState extends State<AliProductsScreen> {
                               mainAxisExtent: cellHeight,
                             ),
                             delegate: SliverChildBuilderDelegate(
-                              (context, i) =>
-                                  AliProductCard(product: items[i]),
+                              (context, i) => AliProductCard(product: items[i]),
                               childCount: items.length,
                             ),
                           ),

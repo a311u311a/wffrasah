@@ -10,6 +10,7 @@ import '../constants.dart';
 import '../models/ali_product.dart';
 import '../services/analytics_service.dart';
 import '../web_widgets/web_network_image.dart';
+import '../web_widgets/web_i18n.dart';
 
 /// يفتح رابط العمولة خارج التطبيق (متصفح أو تطبيق علي إكسبرس) حتى يُحتسب التتبّع.
 Future<void> openAliProduct(BuildContext context, AliProduct product) async {
@@ -27,14 +28,18 @@ Future<void> openAliProduct(BuildContext context, AliProduct product) async {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح رابط المنتج')),
+        SnackBar(
+            content: Text(webText(context, 'تعذر فتح رابط المنتج',
+                "Couldn't open the product link"))),
       );
     }
   } catch (e) {
     debugPrint('openAliProduct error: $e');
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح رابط المنتج')),
+        SnackBar(
+            content: Text(webText(context, 'تعذر فتح رابط المنتج',
+                "Couldn't open the product link"))),
       );
     }
   }
@@ -51,7 +56,7 @@ class AliProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: webTextDirection(context),
       child: SizedBox(
         width: width,
         child: Material(
@@ -153,8 +158,8 @@ class AliProductCard extends StatelessWidget {
                             color: _aliOrange,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Text(
-                            'اشترِ الآن',
+                          child: Text(
+                            webText(context, 'اشترِ الآن', 'Buy now'),
                             style: TextStyle(
                               fontFamily: 'Tajawal',
                               color: Colors.white,

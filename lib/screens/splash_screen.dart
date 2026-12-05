@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../constants.dart';
 import '../widgets/bottom_navigation_bar.dart';
+import '../web_widgets/web_i18n.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -124,7 +125,7 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     children: [
                       Text(
-                        'وفرها صح',
+                        webText(context, 'وفرها صح', 'Wffrha Sah'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: AppSplashResponsive.titleSize(context),
@@ -135,7 +136,8 @@ class _SplashScreenState extends State<SplashScreen>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'كوبونات وعروض ',
+                        webText(
+                            context, 'كوبونات وعروض ', 'Coupons and offers '),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: AppSplashResponsive.subtitleSize(context),
@@ -175,7 +177,7 @@ class _SplashScreenState extends State<SplashScreen>
                       children: [
                         const SizedBox(height: 14),
                         Text(
-                          'جاري التحميل...',
+                          webText(context, 'جاري التحميل...', 'Loading...'),
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey[500],

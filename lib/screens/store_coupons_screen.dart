@@ -13,6 +13,8 @@ import '../widgets/coupon_card.dart';
 import '../widgets/loading_indicator.dart';
 import '../localization/app_localizations.dart';
 import '../constants.dart';
+import 'ali_products_screen.dart';
+import '../web_widgets/web_i18n.dart';
 
 class StoreCouponsScreen extends StatefulWidget {
   final Store store;
@@ -324,16 +326,16 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
   List<_StoreContentTab> get _availableTabs {
     return [
       if (_coupons.isNotEmpty)
-        const _StoreContentTab(
+        _StoreContentTab(
           index: 0,
           icon: Icons.confirmation_number_outlined,
-          label: 'الكوبونات',
+          label: webText(context, 'الكوبونات', 'Coupons'),
         ),
       if (_offers.isNotEmpty || _aliProducts.isNotEmpty)
-        const _StoreContentTab(
+        _StoreContentTab(
           index: 1,
           icon: Icons.local_offer_outlined,
-          label: 'العروض',
+          label: webText(context, 'العروض', 'Offers'),
         ),
     ];
   }
@@ -439,7 +441,9 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
     final storeKey = _storeFollowKey;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('سجل الدخول أولاً لتقييم المتجر')),
+        SnackBar(
+            content: Text(webText(context, 'سجل الدخول أولاً لتقييم المتجر',
+                'Sign in to rate this store'))),
       );
       return;
     }
@@ -456,7 +460,9 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر حفظ تقييم المتجر')),
+        SnackBar(
+            content: Text(webText(context, 'تعذر حفظ تقييم المتجر',
+                "Couldn't save your rating"))),
       );
     } finally {
       if (mounted) setState(() => _ratingBusy = false);
@@ -469,8 +475,9 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
     if (_isLoading && _coupons.isEmpty && _offers.isEmpty) {
       return Scaffold(
         backgroundColor: const Color(0xFFF8F9FD),
-        body: const CustomLoadingIndicator(
-          message: 'جاري تحميل تفاصيل المتجر',
+        body: CustomLoadingIndicator(
+          message: webText(
+              context, 'جاري تحميل تفاصيل المتجر', 'Loading store details'),
         ),
       );
     }
@@ -533,9 +540,9 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
               onPressed: () => Navigator.pop(context),
               icon: Icons.arrow_back_rounded,
             ),
-            const Expanded(
+            Expanded(
               child: Text(
-                'صفحة المتجر',
+                webText(context, 'صفحة المتجر', 'Store page'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Tajawal',
@@ -577,7 +584,7 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
       child: Column(
         children: [
           Directionality(
-            textDirection: TextDirection.rtl,
+            textDirection: webTextDirection(context),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -627,7 +634,10 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
                               ),
                             ),
                             child: Text(
-                              _isFollowing ? 'متابَع' : 'متابعة المتجر',
+                              _isFollowing
+                                  ? webText(context, 'متابَع', 'Following')
+                                  : webText(
+                                      context, 'متابعة المتجر', 'Follow store'),
                               style: const TextStyle(
                                 fontFamily: 'Tajawal',
                                 fontWeight: FontWeight.w700,
@@ -865,13 +875,38 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
               )),
           if (_aliProducts.isNotEmpty) ...[
             if (_offers.isNotEmpty) const SizedBox(height: 12),
+            Row(
+              children: [
+                Icon(Icons.shopping_bag_rounded, color: Constants.primaryColor),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    webText(context, 'عروض علي إكسبرس', 'AliExpress deals'),
+                    style: TextStyle(
+                      fontFamily: 'Tajawal',
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const AliProductsScreen())),
+                  child: Text(webText(context, 'عرض الكل', 'View all')),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             _buildAliProductsGrid(),
           ],
         ],
       );
     }
 
-    return _buildEmptyBox('لا توجد كوبونات أو عروض حالياً');
+    return _buildEmptyBox(webText(context, 'لا توجد كوبونات أو عروض حالياً',
+        'No coupons or offers right now'));
   }
 
   Widget _buildAliProductsGrid() {
@@ -882,7 +917,7 @@ class _StoreCouponsScreenState extends State<StoreCouponsScreen> {
         const spacing = 12.0;
         final cellWidth = (width - spacing * (columns - 1)) / columns;
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: webTextDirection(context),
           child: GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),

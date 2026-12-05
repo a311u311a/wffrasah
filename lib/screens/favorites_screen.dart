@@ -19,6 +19,7 @@ import '../constants.dart';
 import 'package:lottie/lottie.dart';
 import '../widgets/search_widget.dart';
 import 'store_coupons_screen.dart';
+import '../web_widgets/web_i18n.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -62,8 +63,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     showSnackBar(
       context,
       value
-          ? 'تم تفعيل تنبيهات المتاجر المفضلة'
-          : 'تم إيقاف تنبيهات المتاجر المفضلة',
+          ? webText(context, 'تم تفعيل تنبيهات المتاجر المفضلة',
+              'Favorite store alerts are on')
+          : webText(context, 'تم إيقاف تنبيهات المتاجر المفضلة',
+              'Favorite store alerts are off'),
     );
   }
 
@@ -136,7 +139,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
     if (!mounted) return;
     setState(() => followedStores.removeWhere((item) => item.key == store.key));
-    showSnackBar(context, 'تمت إزالة المتجر من المفضلة');
+    showSnackBar(
+        context,
+        webText(context, 'تمت إزالة المتجر من المفضلة',
+            'Store removed from favorites'));
   }
 
   @override
@@ -164,8 +170,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       return store.name.toLowerCase().contains(query) ||
           store.description.toLowerCase().contains(query);
     }).toList();
-    final hasAnyFavorites =
-        favoriteProvider.favoriteItems.isNotEmpty ||
+    final hasAnyFavorites = favoriteProvider.favoriteItems.isNotEmpty ||
         followedStores.isNotEmpty ||
         isLoggedIn;
     final hasSearchResults = _selectedFavoriteTab == 0
@@ -285,14 +290,16 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     );
                   })
                 else
-                  const _SectionEmptyState(
+                  _SectionEmptyState(
                     icon: Icons.confirmation_number_rounded,
-                    text: 'لا توجد كوبونات أو عروض مفضلة',
+                    text: webText(context, 'لا توجد كوبونات أو عروض مفضلة',
+                        'No favorite coupons or offers yet'),
                   ),
               ] else ...[
                 if (_storesLoading)
-                  const CustomLoadingIndicator(
-                    message: 'جاري تحميل المتاجر المتابعة',
+                  CustomLoadingIndicator(
+                    message: webText(context, 'جاري تحميل المتاجر المتابعة',
+                        'Loading followed stores'),
                     padding: EdgeInsets.symmetric(vertical: 24),
                   )
                 else if (stores.isNotEmpty)
@@ -335,9 +342,10 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                     ),
                   )
                 else
-                  const _SectionEmptyState(
+                  _SectionEmptyState(
                     icon: Icons.storefront_rounded,
-                    text: 'لا توجد متاجر مفضلة',
+                    text: webText(context, 'لا توجد متاجر مفضلة',
+                        'No favorite stores yet'),
                   ),
               ],
             ],
@@ -456,7 +464,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           Icon(Icons.search_off_rounded, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
           Text(
-            "لا توجد نتائج مطابقة",
+            webText(context, "لا توجد نتائج مطابقة", 'No matching results'),
             style: TextStyle(
               fontSize: 16,
               color: Colors.grey[500],
@@ -492,7 +500,8 @@ class _FavoriteTabs extends StatelessWidget {
           children: [
             Expanded(
               child: _FavoriteTabButton(
-                label: 'الكوبونات والعروض',
+                label:
+                    webText(context, 'الكوبونات والعروض', 'Coupons and offers'),
                 icon: Icons.confirmation_number_rounded,
                 selected: selectedIndex == 0,
                 onTap: () => onChanged(0),
@@ -501,7 +510,7 @@ class _FavoriteTabs extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: _FavoriteTabButton(
-                label: 'المتاجر المفضلة',
+                label: webText(context, 'المتاجر المفضلة', 'Favorite stores'),
                 icon: Icons.storefront_rounded,
                 selected: selectedIndex == 1,
                 onTap: () => onChanged(1),
@@ -570,8 +579,9 @@ class _FavoriteStoreAlertsCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'تنبيهات المتاجر المفضلة',
+                  Text(
+                    webText(context, 'تنبيهات المتاجر المفضلة',
+                        'Favorite store alerts'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -583,7 +593,10 @@ class _FavoriteStoreAlertsCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'يصلك تنبيه عند إضافة كوبون جديد لمتاجرك المفضلة',
+                    webText(
+                        context,
+                        'يصلك تنبيه عند إضافة كوبون جديد لمتاجرك المفضلة',
+                        'Get notified when your favorite stores add a new coupon'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -596,7 +609,8 @@ class _FavoriteStoreAlertsCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '$followedCount متجر متابع',
+                    webText(context, '$followedCount متجر متابع',
+                        'Stores followed: $followedCount'),
                     style: TextStyle(
                       fontFamily: 'Tajawal',
                       fontSize: 10,

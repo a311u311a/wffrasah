@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/store.dart';
 import '../widgets/loading_indicator.dart';
 import '../utils/expiry.dart';
+import '../web_widgets/web_i18n.dart';
 
 class StoreOffersScreen extends StatelessWidget {
   final Store store;
@@ -30,14 +31,17 @@ class StoreOffersScreen extends StatelessWidget {
       future: _resolveStoreId(sb),
       builder: (context, idSnap) {
         if (idSnap.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تحميل عروض المتجر',
+          return CustomLoadingIndicator(
+            message: webText(
+                context, 'جاري تحميل عروض المتجر', 'Loading store offers'),
           );
         }
 
         final storeId = idSnap.data;
         if (storeId == null || storeId.isEmpty) {
-          return const Center(child: Text('تعذر تحديد المتجر'));
+          return Center(
+              child: Text(webText(
+                  context, 'تعذر تحديد المتجر', "Couldn't find this store")));
         }
 
         return StreamBuilder<List<Map<String, dynamic>>>(
@@ -49,8 +53,9 @@ class StoreOffersScreen extends StatelessWidget {
           builder: (context, snap) {
             if (!snap.hasData &&
                 snap.connectionState == ConnectionState.waiting) {
-              return const CustomLoadingIndicator(
-                message: 'جاري تحميل عروض المتجر',
+              return CustomLoadingIndicator(
+                message: webText(
+                    context, 'جاري تحميل عروض المتجر', 'Loading store offers'),
               );
             }
             if (snap.hasError) {
@@ -62,8 +67,11 @@ class StoreOffersScreen extends StatelessWidget {
                     !isExpiredDate(parseExpiryDate(row['expiry_date'])))
                 .toList();
             if (rows.isEmpty) {
-              return const Center(
-                  child: Text('لا توجد عروض لهذا المتجر حالياً'));
+              return Center(
+                  child: Text(webText(
+                      context,
+                      'لا توجد عروض لهذا المتجر حالياً',
+                      'This store has no offers right now')));
             }
 
             return ListView.builder(

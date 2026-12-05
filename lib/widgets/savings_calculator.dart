@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants.dart';
+import '../web_widgets/web_i18n.dart';
 
 class SavingsCalculator extends StatefulWidget {
   final String? discountPercent;
@@ -45,6 +46,8 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
 
   @override
   Widget build(BuildContext context) {
+    final english = !webIsArabic(context);
+    final currency = english ? 'SAR' : 'ر.س';
     final discount = _discountValue;
     final amount = double.tryParse(
       _normalizeDigits(_amountController.text).replaceAll(',', '.').trim(),
@@ -73,10 +76,10 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
               children: [
                 Icon(Icons.calculate_rounded, color: Constants.primaryColor),
                 const SizedBox(width: 8),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'احسب التوفير المتوقع',
-                    style: TextStyle(
+                    english ? 'Estimate your savings' : 'احسب التوفير المتوقع',
+                    style: const TextStyle(
                       fontFamily: 'Tajawal',
                       fontWeight: FontWeight.w900,
                     ),
@@ -84,7 +87,7 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
                 ),
                 if (discount != null)
                   Text(
-                    isFixed ? '$discount ر.س' : '$discount%',
+                    isFixed ? '$discount $currency' : '$discount%',
                     style: TextStyle(
                       fontFamily: 'Tajawal',
                       color: Constants.primaryColor,
@@ -106,8 +109,9 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
                     onSubmitted: (_) => _amountFocusNode.unfocus(),
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      labelText: 'قيمة السلة بالريال',
-                      suffixText: 'ر.س',
+                      labelText:
+                          english ? 'Cart total in SAR' : 'قيمة السلة بالريال',
+                      suffixText: currency,
                       filled: true,
                       fillColor: Colors.white,
                       border: OutlineInputBorder(
@@ -122,7 +126,7 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
                   TextButton.icon(
                     onPressed: () => _amountFocusNode.unfocus(),
                     icon: const Icon(Icons.keyboard_hide_rounded, size: 18),
-                    label: const Text('تم'),
+                    label: Text(english ? 'Done' : 'تم'),
                     style: TextButton.styleFrom(
                       foregroundColor: Constants.primaryColor,
                       textStyle: const TextStyle(
@@ -145,10 +149,10 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('التوفير المتوقع',
-                      style: TextStyle(fontFamily: 'Tajawal')),
+                  Text(english ? 'Estimated savings' : 'التوفير المتوقع',
+                      style: const TextStyle(fontFamily: 'Tajawal')),
                   Text(
-                    '${saving.toStringAsFixed(2)} ر.س',
+                    '${saving.toStringAsFixed(2)} $currency',
                     style: const TextStyle(
                       fontFamily: 'Tajawal',
                       color: Color(0xFF168447),
@@ -160,9 +164,11 @@ class _SavingsCalculatorState extends State<SavingsCalculator> {
               ),
             ],
             const SizedBox(height: 6),
-            const Text(
-              'تقدير تقريبي إذا شمل الخصم جميع منتجات السلة.',
-              style: TextStyle(
+            Text(
+              english
+                  ? 'An estimate, if the discount covers everything in your cart.'
+                  : 'تقدير تقريبي إذا شمل الخصم جميع منتجات السلة.',
+              style: const TextStyle(
                 fontFamily: 'Tajawal',
                 fontSize: 11,
                 color: Color(0xFF817A96),

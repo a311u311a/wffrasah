@@ -231,10 +231,8 @@ class _WebOfferCardState extends State<WebOfferCard> {
                     child: WebNetworkImage(
                       widget.storeImage!,
                       fit: BoxFit.contain,
-                      error: (context) => Icon(
-                          Icons.store_rounded,
-                          size: 16,
-                          color: Colors.grey[400]),
+                      error: (context) => Icon(Icons.store_rounded,
+                          size: 16, color: Colors.grey[400]),
                     ),
                   ),
                 ),
@@ -389,8 +387,9 @@ class _WebOfferCardState extends State<WebOfferCard> {
     final lines = [
       if (storeName.isNotEmpty) storeName,
       if (description.isNotEmpty) description,
-      if (code.isNotEmpty) 'كود الخصم: $code',
-      if (link.isNotEmpty) 'الرابط: $link',
+      if (code.isNotEmpty)
+        webText(context, 'كود الخصم: $code', 'Coupon code: $code'),
+      if (link.isNotEmpty) webText(context, 'الرابط: $link', 'Link: $link'),
     ];
 
     await SharePlus.instance.share(

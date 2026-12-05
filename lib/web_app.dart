@@ -43,7 +43,9 @@ class WebApp extends StatelessWidget {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'وفرها صح - كوبونات وعروض',
+      title: localeProvider.locale.languageCode == 'ar'
+          ? 'وفرها صح - كوبونات وعروض'
+          : 'Wffrha Sah - Coupons and offers',
       theme: themeProvider.getTheme,
       locale: localeProvider.locale,
 
@@ -175,7 +177,14 @@ class WebApp extends StatelessWidget {
         }
 
         return MaterialPageRoute(
-          builder: (context) => screen,
+          // تبديل اللغة يعيد تحميل الصفحة حتى تظهر بياناتها باللغة الجديدة.
+          // لوحة التحكم مستثناة حتى لا تضيع تعديلات غير محفوظة.
+          builder: (context) => (settings.name ?? '').startsWith('/admin')
+              ? screen
+              : KeyedSubtree(
+                  key: ValueKey(Localizations.localeOf(context).languageCode),
+                  child: screen,
+                ),
           settings: settings,
         );
       },

@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../constants.dart';
 import '../localization/app_localizations.dart';
 import '../widgets/app_responsive.dart';
-import '../widgets/stores_list.dart';
 import '../widgets/carouse.dart';
 import '../widgets/category_list.dart';
 import '../models/coupon.dart';
@@ -16,10 +15,9 @@ import '../services/unified_search_service.dart';
 import '../widgets/coupon_card.dart';
 import '../widgets/loading_indicator.dart';
 import '../widgets/search_widget.dart';
-import '../widgets/ali_products_section.dart';
-import 'ali_products_screen.dart';
 import 'coupon_screen.dart';
-import 'stores_screen.dart';
+import 'stores_screen.dart' show StoreGridCard;
+import '../web_widgets/web_i18n.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -32,7 +30,6 @@ class _HomeScreenState extends State<HomeScreen> {
   static const Color _homeBg = Colors.white;
   static const Color _ink = Color.fromARGB(255, 62, 57, 156);
 
-  String? selectedStoreId;
   String? selectedCategoryId;
   String searchQuery = ''; // نص البحث
   _HomeSearchFilter selectedSearchFilter = _HomeSearchFilter.all;
@@ -62,7 +59,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    final storeItemExtent = AppResponsive.isTablet(context) ? 74.0 : 57.0;
 
     return Scaffold(
       resizeToAvoidBottomInset: false, // يمنع انضغاط الواجهة عند ظهور الكيبورد
@@ -149,32 +145,15 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: CategoryList(
                                 selectedCategoryId: selectedCategoryId,
                                 onCategorySelected: (categoryId) {
-                                  setState(() {
-                                    selectedCategoryId = categoryId;
-                                    selectedStoreId = null;
-                                  });
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            SizedBox(
-                              height: storeItemExtent + 16,
-                              child: StoresList(
-                                selectedStoreId: selectedStoreId,
-                                selectedCategoryId: selectedCategoryId,
-                                itemExtent: storeItemExtent,
-                                useBottomSelectionIndicator: true,
-                                onStoreSelected: (storeId) {
-                                  setState(() {
-                                    selectedStoreId = storeId;
-                                    selectedCategoryId = null;
-                                  });
+                                  setState(
+                                      () => selectedCategoryId = categoryId);
                                 },
                               ),
                             ),
                             const SizedBox(height: 22),
                             _HomeSectionHeader(
-                              title: 'أحدث الكوبونات والعروض',
+                              title: webText(context, 'أحدث الكوبونات والعروض',
+                                  'Latest coupons and offers'),
                               icon: Icons.confirmation_number_rounded,
                               actionText: null,
                               onActionTap: () =>
@@ -183,26 +162,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             const SizedBox(height: 12),
                             _HomeDealsList(
                               selectedCategoryId: selectedCategoryId,
-                              selectedStoreId: selectedStoreId,
-                              searchQuery: searchQuery,
-                            ),
-                            const SizedBox(height: 22),
-                            // فئات علي إكسبرس منفصلة عن فئات المتاجر،
-                            // فالقسم يعرض الأفضل من كل الفئات.
-                            AliProductsSection(
-                              categoryId: null,
-                              header: _HomeSectionHeader(
-                                title: 'عروض علي إكسبرس',
-                                icon: Icons.shopping_bag_rounded,
-                                actionText: 'عرض الكل',
-                                onActionTap: () => _openPage(
-                                  const AliProductsScreen(),
-                                ),
-                              ),
                             ),
                             const SizedBox(height: 22),
                             _HomeSectionHeader(
-                              title: 'الأكثر استخدامًا',
+                              title: webText(
+                                  context, 'الأكثر استخدامًا', 'Most used'),
                               icon: Icons.trending_up_rounded,
                               actionText: null,
                               onActionTap: null,
@@ -261,8 +225,8 @@ class _CouponOfTheDaySection extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _HomeSectionHeader(
-              title: 'كوبون اليوم',
+            _HomeSectionHeader(
+              title: webText(context, 'كوبون اليوم', 'Coupon of the day'),
               icon: Icons.wb_sunny_rounded,
               actionText: null,
               onActionTap: null,
@@ -271,7 +235,7 @@ class _CouponOfTheDaySection extends StatelessWidget {
             CouponCard(
               coupon: coupon,
               margin: EdgeInsets.zero,
-              storeName: 'كوبون اليوم',
+              storeName: webText(context, 'كوبون اليوم', 'Coupon of the day'),
             ),
           ],
         );
@@ -311,8 +275,8 @@ class _PersonalizedCouponsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _HomeSectionHeader(
-          title: 'عروض مخصصة لك',
+        _HomeSectionHeader(
+          title: webText(context, 'عروض مخصصة لك', 'Picked for you'),
           icon: Icons.auto_awesome_rounded,
           actionText: null,
           onActionTap: null,
@@ -324,7 +288,7 @@ class _PersonalizedCouponsSection extends StatelessWidget {
                 child: CouponCard(
                   coupon: coupon,
                   margin: EdgeInsets.zero,
-                  storeName: 'متجر',
+                  storeName: webText(context, 'متجر', 'Store'),
                 ),
               ),
             ),
@@ -355,23 +319,26 @@ class _MostUsedCouponsListState extends State<_MostUsedCouponsList> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تجهيز الأكثر استخدامًا',
+          return CustomLoadingIndicator(
+            message: webText(context, 'جاري تجهيز الأكثر استخدامًا',
+                'Loading most used coupons'),
             itemCount: 2,
             padding: EdgeInsets.symmetric(vertical: 4),
           );
         }
 
         if (snapshot.hasError) {
-          return const _HomeEmptyState(
-            text: 'لا توجد كوبونات مستخدمة حالياً',
+          return _HomeEmptyState(
+            text: webText(context, 'لا توجد كوبونات مستخدمة حالياً',
+                'No used coupons yet'),
           );
         }
 
         final coupons = snapshot.data ?? [];
         if (coupons.isEmpty) {
-          return const _HomeEmptyState(
-            text: 'لا توجد كوبونات مستخدمة حالياً',
+          return _HomeEmptyState(
+            text: webText(context, 'لا توجد كوبونات مستخدمة حالياً',
+                'No used coupons yet'),
           );
         }
 
@@ -382,7 +349,7 @@ class _MostUsedCouponsListState extends State<_MostUsedCouponsList> {
         final cardHeight = AppResponsive.isTablet(context) ? 118.0 : 112.0;
 
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: webTextDirection(context),
           child: SizedBox(
             height: (cardHeight * 2) + 14,
             child: GridView.builder(
@@ -553,13 +520,15 @@ class _HomeUnifiedSearchResultsState extends State<_HomeUnifiedSearchResults> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تجهيز نتائج البحث',
+          return CustomLoadingIndicator(
+            message: webText(context, 'جاري تجهيز نتائج البحث', 'Searching'),
           );
         }
 
         if (snapshot.hasError || snapshot.data == null) {
-          return const _HomeEmptyState(text: 'لا توجد نتائج مطابقة لبحثك');
+          return _HomeEmptyState(
+              text: webText(context, 'لا توجد نتائج مطابقة لبحثك',
+                  'No results match your search'));
         }
 
         final data = snapshot.data!;
@@ -572,7 +541,9 @@ class _HomeUnifiedSearchResultsState extends State<_HomeUnifiedSearchResults> {
         );
 
         if (results.isEmpty) {
-          return const _HomeEmptyState(text: 'لا توجد نتائج مطابقة لبحثك');
+          return _HomeEmptyState(
+              text: webText(context, 'لا توجد نتائج مطابقة لبحثك',
+                  'No results match your search'));
         }
 
         final bool showStores = _shouldShowSection(_HomeSearchFilter.stores) &&
@@ -585,7 +556,7 @@ class _HomeUnifiedSearchResultsState extends State<_HomeUnifiedSearchResults> {
         final bool hasVisibleSections = showStores || showCoupons || showOffers;
 
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: webTextDirection(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -598,10 +569,12 @@ class _HomeUnifiedSearchResultsState extends State<_HomeUnifiedSearchResults> {
               ),
               const SizedBox(height: 12),
               if (!hasVisibleSections)
-                const _HomeEmptyState(text: 'لا توجد نتائج مطابقة لبحثك'),
+                _HomeEmptyState(
+                    text: webText(context, 'لا توجد نتائج مطابقة لبحثك',
+                        'No results match your search')),
               if (showStores)
                 _SearchResultSection(
-                  title: 'متاجر',
+                  title: webText(context, 'متاجر', 'Stores'),
                   icon: Icons.storefront_rounded,
                   count: results.stores.length,
                   child: GridView.builder(
@@ -626,7 +599,7 @@ class _HomeUnifiedSearchResultsState extends State<_HomeUnifiedSearchResults> {
                 const SizedBox(height: 14),
               if (showCoupons)
                 _SearchResultSection(
-                  title: 'كوبونات',
+                  title: webText(context, 'كوبونات', 'Coupons'),
                   icon: Icons.confirmation_number_rounded,
                   count: results.coupons.length,
                   child: _SearchDealsList(
@@ -640,7 +613,7 @@ class _HomeUnifiedSearchResultsState extends State<_HomeUnifiedSearchResults> {
               if (showCoupons && showOffers) const SizedBox(height: 14),
               if (showOffers)
                 _SearchResultSection(
-                  title: 'عروض',
+                  title: webText(context, 'عروض', 'Offers'),
                   icon: Icons.local_offer_rounded,
                   count: results.offers.length,
                   child: _SearchDealsList(
@@ -815,25 +788,25 @@ class _HomeSearchFilterBar extends StatelessWidget {
     final filters = [
       _HomeSearchFilterItem(
         filter: _HomeSearchFilter.all,
-        label: 'الكل',
+        label: webText(context, 'الكل', 'All'),
         count: storesCount + couponsCount + offersCount,
         icon: Icons.apps_rounded,
       ),
       _HomeSearchFilterItem(
         filter: _HomeSearchFilter.stores,
-        label: 'متاجر',
+        label: webText(context, 'متاجر', 'Stores'),
         count: storesCount,
         icon: Icons.storefront_rounded,
       ),
       _HomeSearchFilterItem(
         filter: _HomeSearchFilter.coupons,
-        label: 'كوبونات',
+        label: webText(context, 'كوبونات', 'Coupons'),
         count: couponsCount,
         icon: Icons.confirmation_number_rounded,
       ),
       _HomeSearchFilterItem(
         filter: _HomeSearchFilter.offers,
-        label: 'عروض',
+        label: webText(context, 'عروض', 'Offers'),
         count: offersCount,
         icon: Icons.local_offer_rounded,
       ),
@@ -1009,43 +982,6 @@ class _SearchResultSection extends StatelessWidget {
   }
 }
 
-class _SearchDealsGrid extends StatelessWidget {
-  final int itemCount;
-  final IndexedWidgetBuilder itemBuilder;
-
-  const _SearchDealsGrid({
-    required this.itemCount,
-    required this.itemBuilder,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final cardWidth = AppResponsive.isTablet(context)
-        ? 390.0
-        : (screenWidth - 68).clamp(288.0, 336.0);
-    final rows = itemCount <= 1 ? 1 : 2;
-    final rowHeight = AppResponsive.isTablet(context) ? 147.0 : 143.0;
-    final gridHeight = (rowHeight * rows) + (rows > 1 ? 10 : 0);
-    return SizedBox(
-      height: gridHeight,
-      child: GridView.builder(
-        primary: false,
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: itemCount,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: rows,
-          mainAxisExtent: cardWidth,
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-        ),
-        itemBuilder: itemBuilder,
-      ),
-    );
-  }
-}
-
 class _SearchDealsList extends StatelessWidget {
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
@@ -1069,99 +1005,11 @@ class _SearchDealsList extends StatelessWidget {
   }
 }
 
-class _CategoryStoreCouponsFallback extends StatelessWidget {
-  final String selectedCategoryId;
-  final String message;
-
-  const _CategoryStoreCouponsFallback({
-    required this.selectedCategoryId,
-    required this.message,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<List<Coupon>>(
-      future: _fetchCoupons(context),
-      builder: (context, snapshot) {
-        final coupons = snapshot.data ?? const <Coupon>[];
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تجهيز كوبونات الفئة',
-            itemCount: 1,
-            padding: EdgeInsets.symmetric(vertical: 4),
-          );
-        }
-
-        if (coupons.isEmpty) {
-          return _HomeEmptyState(text: message);
-        }
-
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: _SearchDealsGrid(
-            itemCount: coupons.length,
-            itemBuilder: (context, index) => CouponCard(
-              coupon: coupons[index],
-              margin: EdgeInsets.zero,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<List<Coupon>> _fetchCoupons(BuildContext context) async {
-    final langCode = Localizations.localeOf(context).languageCode;
-    final rows = await HomeDataService.fetchMobileDealsData(allForStore: true);
-    final categoryId = selectedCategoryId.trim();
-    final categoryStores = rows.stores
-        .map((row) => Store.fromSupabase(row, langCode))
-        .where((store) => store.categoryIds.contains(categoryId))
-        .toList();
-    final storesByKey = <String, Store>{};
-    for (final store in categoryStores) {
-      for (final key in [store.id, store.slug, store.key]) {
-        final normalized = key.trim().toLowerCase();
-        if (normalized.isNotEmpty) storesByKey[normalized] = store;
-      }
-    }
-
-    final coupons = <Coupon>[];
-    for (final row in rows.coupons) {
-      final storeId =
-          (row['store_id'] ?? row['storeId'] ?? '').toString().trim();
-      final store = storesByKey[storeId.toLowerCase()];
-      if (store == null) continue;
-      final displayName = langCode == 'en' ? store.nameEn : store.nameAr;
-      coupons.add(Coupon.fromSupabase({
-        ...row,
-        'store_display_name': displayName,
-        'store_name': displayName,
-        'store_name_ar': store.nameAr,
-        'store_name_en': store.nameEn,
-        'store_image': store.image,
-      }, langCode));
-    }
-    coupons.removeWhere((coupon) => coupon.isExpired);
-
-    coupons.sort((a, b) {
-      final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-      final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-      return bDate.compareTo(aDate);
-    });
-    return coupons.take(3).toList();
-  }
-}
-
 class _HomeDealsList extends StatefulWidget {
   final String? selectedCategoryId;
-  final String? selectedStoreId;
-  final String searchQuery;
 
   const _HomeDealsList({
     required this.selectedCategoryId,
-    required this.selectedStoreId,
-    required this.searchQuery,
   });
 
   @override
@@ -1171,11 +1019,6 @@ class _HomeDealsList extends StatefulWidget {
 class _HomeDealsListState extends State<_HomeDealsList> {
   late Future<List<_HomeDeal>> _future;
   bool _didStartLoading = false;
-
-  @override
-  void initState() {
-    super.initState();
-  }
 
   @override
   void didChangeDependencies() {
@@ -1189,11 +1032,8 @@ class _HomeDealsListState extends State<_HomeDealsList> {
   @override
   void didUpdateWidget(covariant _HomeDealsList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedCategoryId != widget.selectedCategoryId ||
-        oldWidget.selectedStoreId != widget.selectedStoreId) {
-      setState(() {
-        _future = _fetchDealsWithRetry();
-      });
+    if (oldWidget.selectedCategoryId != widget.selectedCategoryId) {
+      _future = _fetchDealsWithRetry();
     }
   }
 
@@ -1203,26 +1043,27 @@ class _HomeDealsListState extends State<_HomeDealsList> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تجهيز أحدث التوفير',
+          return CustomLoadingIndicator(
+            message: webText(context, 'جاري تجهيز أحدث التوفير',
+                'Loading the latest savings'),
           );
         }
 
         if (snapshot.hasError) {
-          return _HomeEmptyState(text: 'لا توجد كوبونات أو عروض حالياً');
+          return _HomeEmptyState(
+              text: webText(context, 'تعذر تحميل كوبونات الفئة',
+                  "Couldn't load this category's coupons"));
         }
 
-        final deals = _filterDeals(snapshot.data ?? []);
+        final deals = snapshot.data ?? const <_HomeDeal>[];
         if (deals.isEmpty) {
-          final hasSelectedStore = widget.selectedStoreId != null &&
-              widget.selectedStoreId!.trim().isNotEmpty;
-          if (_hasSelectedCategory && !hasSelectedStore) {
-            return _CategoryStoreCouponsFallback(
-              selectedCategoryId: widget.selectedCategoryId!,
-              message: _emptyStateText,
-            );
-          }
-          return _HomeEmptyState(text: _emptyStateText);
+          return _HomeEmptyState(
+            text: widget.selectedCategoryId == null
+                ? webText(context, 'لا توجد كوبونات أو عروض حالياً',
+                    'No coupons or offers right now')
+                : webText(context, 'لا توجد كوبونات لهذه الفئة حالياً',
+                    'No coupons in this category right now'),
+          );
         }
 
         final screenWidth = MediaQuery.sizeOf(context).width;
@@ -1230,10 +1071,11 @@ class _HomeDealsListState extends State<_HomeDealsList> {
             ? 390.0
             : (screenWidth - 42).clamp(312.0, 348.0);
         final cardHeight = AppResponsive.isTablet(context) ? 118.0 : 112.0;
+        final rows = deals.length.clamp(1, 5);
         return Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: webTextDirection(context),
           child: SizedBox(
-            height: (cardHeight * 2) + 14,
+            height: cardHeight * rows + 10 * (rows - 1) + 4,
             child: GridView.builder(
               primary: false,
               scrollDirection: Axis.horizontal,
@@ -1241,7 +1083,7 @@ class _HomeDealsListState extends State<_HomeDealsList> {
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
               itemCount: deals.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
+                crossAxisCount: rows,
                 mainAxisExtent: cardWidth,
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
@@ -1260,45 +1102,6 @@ class _HomeDealsListState extends State<_HomeDealsList> {
         );
       },
     );
-  }
-
-  String get _emptyStateText {
-    if (_hasSelectedCategory) {
-      return 'لا توجد كوبونات أو عروض لهذه الفئة حالياً';
-    }
-
-    return 'لا توجد كوبونات أو عروض حالياً';
-  }
-
-  bool get _hasSelectedCategory {
-    return widget.selectedCategoryId != null &&
-        widget.selectedCategoryId!.trim().isNotEmpty;
-  }
-
-  List<_HomeDeal> _filterDeals(List<_HomeDeal> deals) {
-    final query = widget.searchQuery.trim().toLowerCase();
-    return deals.where((deal) {
-      if (query.isEmpty) return true;
-
-      final coupon = deal.coupon;
-      if (coupon != null) {
-        return coupon.name.toLowerCase().contains(query) ||
-            coupon.description.toLowerCase().contains(query) ||
-            coupon.code.toLowerCase().contains(query) ||
-            coupon.storeName.toLowerCase().contains(query) ||
-            coupon.tags.any((tag) => tag.toLowerCase().contains(query));
-      }
-
-      final offer = deal.offer;
-      if (offer != null) {
-        return offer.name.toLowerCase().contains(query) ||
-            offer.description.toLowerCase().contains(query) ||
-            offer.storeName.toLowerCase().contains(query) ||
-            offer.tags.any((tag) => tag.toLowerCase().contains(query));
-      }
-
-      return false;
-    }).toList();
   }
 
   Coupon _couponFromOffer(Offer offer) {
@@ -1340,41 +1143,30 @@ class _HomeDealsListState extends State<_HomeDealsList> {
     );
   }
 
-  Future<List<_HomeDeal>> _fetchDeals() async {
-    final langCode = Localizations.localeOf(context).languageCode;
-    final selectedStoreId = widget.selectedStoreId?.trim();
-    final hasSelectedStore =
-        selectedStoreId != null && selectedStoreId.isNotEmpty;
-
-    final data = await HomeDataService.fetchMobileDealsData(
-      allForStore: hasSelectedStore,
-    );
-
+  Future<List<_HomeDeal>> _fetchDeals(
+    String langCode,
+    String? categoryId,
+  ) async {
+    final data = categoryId == null
+        ? await HomeDataService.fetchMobileDealsData(allForStore: false)
+        : await _fetchCategoryRows(categoryId, langCode);
     final storesByKey = _storesByKey(data.stores, langCode);
     final deals = <_HomeDeal>[];
-    final selectedCategoryId = widget.selectedCategoryId?.trim();
-    final shouldFilterByCategory = !hasSelectedStore &&
-        selectedCategoryId != null &&
-        selectedCategoryId.isNotEmpty;
 
     for (final row in data.coupons) {
       try {
         final storeId =
             (row['store_id'] ?? row['storeId'] ?? '').toString().trim();
         final store = _findStore(storesByKey, storeId);
-        if (!_matchesSelectedStore(storeId, store, selectedStoreId)) continue;
+        if (categoryId != null && store == null) continue;
 
         final enriched = _withStoreData(row, store, langCode);
         final coupon = Coupon.fromSupabase(enriched, langCode);
         if (coupon.isExpired) continue;
-        final deal = _HomeDeal.coupon(
+        deals.add(_HomeDeal.coupon(
           coupon,
           coupon.createdAt ?? DateTime(1970),
-        );
-        if (!shouldFilterByCategory ||
-            _matchesSelectedCategory(store, selectedCategoryId)) {
-          deals.add(deal);
-        }
+        ));
       } catch (error) {
         // Keep rendering valid rows when one record is malformed.
       }
@@ -1385,19 +1177,13 @@ class _HomeDealsListState extends State<_HomeDealsList> {
         final storeId =
             (row['store_id'] ?? row['storeId'] ?? '').toString().trim();
         final store = _findStore(storesByKey, storeId);
-        if (!_matchesSelectedStore(storeId, store, selectedStoreId)) continue;
-
         final enriched = _withStoreData(row, store, langCode);
         final offer = Offer.fromSupabase(enriched, langCode);
         if (offer.isExpired) continue;
-        final deal = _HomeDeal.offer(
+        deals.add(_HomeDeal.offer(
           offer,
           offer.createdAt ?? DateTime(1970),
-        );
-        if (!shouldFilterByCategory ||
-            _matchesSelectedCategory(store, selectedCategoryId)) {
-          deals.add(deal);
-        }
+        ));
       } catch (error) {
         // Keep rendering valid rows when one record is malformed.
       }
@@ -1408,16 +1194,50 @@ class _HomeDealsListState extends State<_HomeDealsList> {
   }
 
   Future<List<_HomeDeal>> _fetchDealsWithRetry() async {
+    final langCode = Localizations.localeOf(context).languageCode;
+    final categoryId = widget.selectedCategoryId?.trim();
+    if (categoryId != null) return _fetchDeals(langCode, categoryId);
+
     try {
-      final firstAttempt = await _fetchDeals();
+      final firstAttempt = await _fetchDeals(langCode, null);
       if (firstAttempt.isNotEmpty) return firstAttempt;
 
       await Future<void>.delayed(const Duration(milliseconds: 700));
-      return await _fetchDeals();
+      return await _fetchDeals(langCode, null);
     } catch (error) {
       return const <_HomeDeal>[];
     }
   }
+
+  Future<HomeDealsRows> _fetchCategoryRows(
+    String categoryId,
+    String langCode,
+  ) async {
+    final stores = await HomeDataService.fetchStores();
+    final categoryStores = stores
+        .where((row) => Store.categoryIdsOf(row).contains(categoryId))
+        .toList();
+    final storeKeys = <String>{};
+    for (final row in categoryStores) {
+      for (final key in _storeKeys(Store.fromSupabase(row, langCode))) {
+        if (key.isEmpty) continue;
+        storeKeys.add(key);
+        storeKeys.add(key.toLowerCase());
+      }
+    }
+
+    final coupons = await HomeDataService.fetchPublicCoupons(
+      storeKeys: storeKeys,
+    );
+    return HomeDealsRows(stores: categoryStores, coupons: coupons);
+  }
+
+  List<String> _storeKeys(Store store) => [
+        store.id,
+        store.slug,
+        store.nameAr,
+        store.nameEn,
+      ];
 
   Map<String, Store> _storesByKey(
     List<Map<String, dynamic>> rows,
@@ -1426,13 +1246,7 @@ class _HomeDealsListState extends State<_HomeDealsList> {
     final storesByKey = <String, Store>{};
     for (final row in rows) {
       final store = Store.fromSupabase(row, langCode);
-      for (final key in [
-        store.id,
-        store.slug,
-        store.name,
-        store.nameAr,
-        store.nameEn,
-      ]) {
+      for (final key in _storeKeys(store)) {
         final normalized = key.trim().toLowerCase();
         if (normalized.isNotEmpty) storesByKey[normalized] = store;
       }
@@ -1444,26 +1258,6 @@ class _HomeDealsListState extends State<_HomeDealsList> {
     final normalized = storeId.trim().toLowerCase();
     if (normalized.isEmpty) return null;
     return storesByKey[normalized];
-  }
-
-  bool _matchesSelectedStore(
-    String itemStoreId,
-    Store? store,
-    String? selectedStoreId,
-  ) {
-    if (selectedStoreId == null || selectedStoreId.isEmpty) return true;
-
-    final selected = selectedStoreId.trim().toLowerCase();
-    final itemId = itemStoreId.trim().toLowerCase();
-    return itemId == selected ||
-        store?.id.trim().toLowerCase() == selected ||
-        store?.slug.trim().toLowerCase() == selected ||
-        store?.key.trim().toLowerCase() == selected;
-  }
-
-  bool _matchesSelectedCategory(Store? store, String? selectedCategoryId) {
-    if (selectedCategoryId == null || selectedCategoryId.isEmpty) return true;
-    return store?.categoryIds.contains(selectedCategoryId) ?? false;
   }
 
   Map<String, dynamic> _withStoreData(
@@ -1534,9 +1328,10 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: webTextDirection(context),
       child: SearchWidget(
-        hintText: 'ابحث عن متجر - كوبون - عرض',
+        hintText: webText(context, 'ابحث عن متجر - كوبون - عرض',
+            'Search stores, coupons, offers'),
         onSearch: onSearchChanged,
       ),
     );
@@ -1559,7 +1354,7 @@ class _HomeSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: webTextDirection(context),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [

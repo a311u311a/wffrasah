@@ -11,6 +11,7 @@ import 'app_responsive.dart';
 import 'coupon_card.dart';
 import 'error_message.dart';
 import 'loading_indicator.dart';
+import '../web_widgets/web_i18n.dart';
 
 class CouponsList extends StatefulWidget {
   final String? selectedStoreId;
@@ -57,8 +58,9 @@ class _CouponsListState extends State<CouponsList> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تحميل الكوبونات',
+          return CustomLoadingIndicator(
+            message:
+                webText(context, 'جاري تحميل الكوبونات', 'Loading coupons'),
           );
         }
 

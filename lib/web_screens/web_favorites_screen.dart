@@ -15,6 +15,7 @@ import '../web_widgets/web_store_card.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../localization/app_localizations.dart';
+import '../web_widgets/web_i18n.dart';
 
 /// صفحة المفضلة للويب
 class WebFavoritesScreen extends StatefulWidget {
@@ -380,7 +381,8 @@ class _WebFavoritesScreenState extends State<WebFavoritesScreen> {
           else
             _buildSectionEmptyState(
               icon: Icons.storefront_rounded,
-              text: 'لا توجد متاجر مفضلة',
+              text: webText(
+                  context, 'لا توجد متاجر مفضلة', 'No favorite stores yet'),
             ),
         ] else ...[
           if (favoriteCoupons.isNotEmpty || favoriteOffers.isNotEmpty)
@@ -429,7 +431,8 @@ class _WebFavoritesScreenState extends State<WebFavoritesScreen> {
           else
             _buildSectionEmptyState(
               icon: Icons.confirmation_number_rounded,
-              text: 'لا توجد كوبونات أو عروض مفضلة',
+              text: webText(context, 'لا توجد كوبونات أو عروض مفضلة',
+                  'No favorite coupons or offers yet'),
             ),
         ],
       ],
@@ -450,7 +453,7 @@ class _WebFavoritesScreenState extends State<WebFavoritesScreen> {
             child: _buildFavoriteTabButton(
               index: 0,
               icon: Icons.storefront_rounded,
-              label: 'المتاجر المفضلة',
+              label: webText(context, 'المتاجر المفضلة', 'Favorite stores'),
             ),
           ),
           const SizedBox(width: 8),
@@ -458,7 +461,8 @@ class _WebFavoritesScreenState extends State<WebFavoritesScreen> {
             child: _buildFavoriteTabButton(
               index: 1,
               icon: Icons.confirmation_number_rounded,
-              label: 'الكوبونات والعروض',
+              label:
+                  webText(context, 'الكوبونات والعروض', 'Coupons and offers'),
             ),
           ),
         ],

@@ -13,6 +13,7 @@ import '../widgets/loading_indicator.dart';
 import '../widgets/search_widget.dart';
 import 'store_coupons_screen.dart';
 import '../utils/expiry.dart';
+import '../web_widgets/web_i18n.dart';
 
 class OffersScreen extends StatefulWidget {
   const OffersScreen({super.key});
@@ -203,7 +204,9 @@ class _OffersScreenState extends State<OffersScreen> {
 
       if (!launched && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر فتح رابط العرض')),
+          SnackBar(
+              content: Text(webText(context, 'تعذر فتح رابط العرض',
+                  "Couldn't open the offer link"))),
         );
       }
     } catch (e) {
@@ -211,7 +214,9 @@ class _OffersScreenState extends State<OffersScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تعذر فتح رابط العرض')),
+        SnackBar(
+            content: Text(webText(context, 'تعذر فتح رابط العرض',
+                "Couldn't open the offer link"))),
       );
     }
   }
@@ -238,6 +243,7 @@ class _OffersScreenState extends State<OffersScreen> {
       ['store_display_name', 'store_name', 'storeName'],
     );
 
+    if (_langCode == 'en' && nameEn.isNotEmpty) return nameEn;
     if (nameAr.isNotEmpty) return nameAr;
     if (name.isNotEmpty) return name;
     if (nameEn.isNotEmpty) return nameEn;
@@ -426,8 +432,8 @@ class _OffersScreenState extends State<OffersScreen> {
       future: _offerStoresFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تحميل المتاجر',
+          return CustomLoadingIndicator(
+            message: webText(context, 'جاري تحميل المتاجر', 'Loading stores'),
             padding: EdgeInsets.symmetric(vertical: 20),
           );
         }
@@ -567,9 +573,9 @@ class _OffersScreenState extends State<OffersScreen> {
       future: _offersFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SliverToBoxAdapter(
+          return SliverToBoxAdapter(
             child: CustomLoadingIndicator(
-              message: 'جاري تحميل العروض',
+              message: webText(context, 'جاري تحميل العروض', 'Loading offers'),
             ),
           );
         }
@@ -722,7 +728,7 @@ class _OffersScreenState extends State<OffersScreen> {
             ],
           ),
           child: Row(
-            textDirection: TextDirection.rtl,
+            textDirection: webTextDirection(context),
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // الصورة

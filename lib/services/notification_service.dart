@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../providers/notification_provider.dart';
 import '../constants.dart';
 import '../firebase_options.dart';
+import '../web_widgets/web_i18n.dart';
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -344,7 +345,8 @@ class NotificationService {
     }
 
     // Logic for showing the dialog when app is open
-    final title = notification['title'] ?? 'إشعار جديد';
+    final title = notification['title'] ??
+        webText(context, 'إشعار جديد', 'New notification');
     final body = notification['body'] ?? '';
     final isBroadcast = notification['is_broadcast'] ?? false;
     final userId = notification['user_id'];
@@ -555,8 +557,8 @@ class NotificationService {
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
-                      child: const Text(
-                        'إغلاق',
+                      child: Text(
+                        webText(context, 'إغلاق', 'Close'),
                         style: TextStyle(color: Colors.white),
                       ),
                     ),

@@ -10,6 +10,7 @@ import '../localization/app_localizations.dart';
 import '../widgets/app_responsive.dart';
 import '../widgets/loading_indicator.dart';
 import '../widgets/search_widget.dart';
+import '../web_widgets/web_i18n.dart';
 
 class StoresScreen extends StatefulWidget {
   const StoresScreen({super.key});
@@ -91,7 +92,7 @@ class _StoresScreenState extends State<StoresScreen> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: SearchWidget(
-          hintText: 'ابحث عن متجر',
+          hintText: webText(context, 'ابحث عن متجر', 'Search for a store'),
           onSearch: (value) => setState(() => searchQuery = value),
         ),
       ),
@@ -102,8 +103,9 @@ class _StoresScreenState extends State<StoresScreen> {
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting &&
                 !snapshot.hasData) {
-              return const CustomLoadingIndicator(
-                message: 'جاري تحميل المتاجر',
+              return CustomLoadingIndicator(
+                message:
+                    webText(context, 'جاري تحميل المتاجر', 'Loading stores'),
               );
             }
 
@@ -233,7 +235,7 @@ class _StoresHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: webTextDirection(context),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

@@ -7,6 +7,7 @@ import '../models/store.dart';
 import 'offers_card.dart';
 import 'error_message.dart';
 import 'loading_indicator.dart';
+import '../web_widgets/web_i18n.dart';
 
 class OffersList extends StatelessWidget {
   final String? selectedCategoryId; // قد تكون id أو slug حسب CategoriesList
@@ -33,8 +34,8 @@ class OffersList extends StatelessWidget {
       future: _fetchOffersWithStoreNames(supabase, langCode),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const CustomLoadingIndicator(
-            message: 'جاري تحميل العروض',
+          return CustomLoadingIndicator(
+            message: webText(context, 'جاري تحميل العروض', 'Loading offers'),
           );
         }
 

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../constants.dart';
+import '../../models/coupon.dart';
 import '../../services/notification_service.dart';
 import '../login_signup/widgets/snackbar.dart';
 import '../../utils/expiry.dart';
@@ -512,7 +513,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       _discountPercentCtrl.text = (coupon['discount_percent'] ?? '').toString();
       _termsArCtrl.text = (coupon['terms_ar'] ?? '').toString();
       _termsEnCtrl.text = (coupon['terms_en'] ?? '').toString();
-      _selectedCouponType = _normalizeCouponType(coupon['coupon_type']);
+      _selectedCouponType = Coupon.normalizeCouponType(coupon['coupon_type']);
       _selectedIsActive = _parseBool(coupon['is_active'], fallback: true);
 
       // ✅ coupon.store_id الآن هو slug
@@ -665,7 +666,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                                 'رابط الموقع (Web Link)',
                                 Icons.language_outlined),
                             _buildCouponTypePicker(setStateSheet),
-                            if (_selectedCouponType != 'offer')
+                            if (Coupon.hasDiscountValue(_selectedCouponType))
                               _inputField(
                                 _discountPercentCtrl,
                                 _selectedCouponType == 'cashback'
@@ -1057,9 +1058,9 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
           (_selectedStoreNameAr ?? _selectedStoreName ?? '').trim();
       final storeNameEn =
           (_selectedStoreNameEn ?? _selectedStoreName ?? storeNameAr).trim();
-      final discountPercent = _selectedCouponType == 'offer'
-          ? null
-          : _normalizeNumberText(_discountPercentCtrl.text);
+      final discountPercent = Coupon.hasDiscountValue(_selectedCouponType)
+          ? _normalizeNumberText(_discountPercentCtrl.text)
+          : null;
 
       final payload = {
         'code': _couponCodeCtrl.text.trim(),
@@ -1123,7 +1124,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       if (mounted) {
         final errorText = e.toString();
         final message = errorText.contains('coupons_coupon_type_check')
-            ? 'يرجى تشغيل ملف add_extra_discount_coupon_type.sql في Supabase أولاً'
+            ? 'يرجى تشغيل ملف add_free_shipping_coupon_type.sql في Supabase أولاً'
             : errorText.contains('invalid input syntax for type numeric')
                 ? 'يرجى تشغيل ملف allow_discount_ranges.sql في Supabase للسماح بالنطاق مثل 5 - 20'
                 : 'خطأ: $e';
@@ -1204,28 +1205,6 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
         .trim();
   }
 
-  String _normalizeCouponType(dynamic value) {
-    final text = (value ?? '').toString().trim().toLowerCase();
-    if (text == 'رصيد مسترجع' ||
-        text == 'رصيد' ||
-        text == 'cash back' ||
-        text == 'cash-back') {
-      return 'cashback';
-    }
-    if (text == 'عرض' || text == 'offer') return 'offer';
-    if (text == 'خصم إضافي' ||
-        text == 'خصم اضافي' ||
-        text == 'extra discount' ||
-        text == 'extra_discount') {
-      return 'extra_discount';
-    }
-    if (text == 'خصم' || text == 'كوبون خصم') return 'coupon';
-    if (text == 'cashback' || text == 'offer' || text == 'extra_discount') {
-      return text;
-    }
-    return 'coupon';
-  }
-
   bool _parseBool(dynamic value, {required bool fallback}) {
     if (value == null) return fallback;
     if (value is bool) return value;
@@ -1258,6 +1237,8 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
         return 'رصيد مسترجع';
       case 'offer':
         return 'عرض';
+      case 'free_shipping':
+        return 'شحن مجانًا';
       case 'extra_discount':
         return 'خصم إضافي';
       default:
@@ -1283,6 +1264,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       'cashback': 'رصيد مسترجع',
       'offer': 'عرض',
       'extra_discount': 'خصم إضافي',
+      'free_shipping': 'شحن مجانًا',
     };
 
     return Padding(
@@ -1333,7 +1315,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
           if (value == null) return;
           setStateSheet(() {
             _selectedCouponType = value;
-            if (value == 'offer') _discountPercentCtrl.clear();
+            if (!Coupon.hasDiscountValue(value)) _discountPercentCtrl.clear();
           });
         },
       ),
@@ -1435,7 +1417,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
     final code = data['code'] ?? '';
     final image = data['image'];
     final storeId = data['store_id']; // هذا الآن slug
-    final couponType = _normalizeCouponType(data['coupon_type']);
+    final couponType = Coupon.normalizeCouponType(data['coupon_type']);
     final discountPercent = _formatDiscountPercent(data['discount_percent']);
     final isActive = _parseBool(data['is_active'], fallback: true);
 
@@ -1530,7 +1512,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                 runSpacing: 6,
                 children: [
                   _adminBadge(_couponTypeLabel(couponType)),
-                  if (couponType != 'offer')
+                  if (Coupon.hasDiscountValue(couponType))
                     _adminBadge(
                       discountPercent.isEmpty
                           ? couponType == 'extra_discount'
@@ -1601,7 +1583,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                   Padding(
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Text('• النوع: ${_couponTypeLabel(couponType)}')),
-                  if (couponType != 'offer')
+                  if (Coupon.hasDiscountValue(couponType))
                     Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Text(discountPercent.isEmpty

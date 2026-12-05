@@ -164,7 +164,7 @@
   "faq_a5": "Yes. Discount codes are constantly updated to ensure providing the latest and best offers for users.",
   "privacy_title": "Privacy Policy",
   "privacy_subtitle": "Privacy Policy – wffrhasah",
-  "privacy_top_note": "Privacy Policy - wffrhasah سياسة الخصوصية . موقع وتطبيق wffrhasah This Privacy Policy explains how wffrhasah collects, uses. and protects your personal information when you use our website and services",
+  "privacy_top_note": "Privacy Policy for the wffrhasah website and app. This Privacy Policy explains how wffrhasah collects, uses, and protects your personal information when you use our website and services.",
   "privacy_intro": "This Privacy Policy explains how wffrhasah collects, uses, and protects your personal information when you use our website and services.\n\nWe respect the privacy and confidentiality of the personal data of our customers and visitors. While we strive to provide an improved shopping experience, we realize that one of the most important concerns is the safety of personal information, so we are committed to ensuring that all personal data provided to us remains secure and is not used except for the purposes agreed upon by the customer.\n\nInitially, we only collect the necessary personal information to provide the services you requested, understand your needs, and serve you better. We also provide our merchant partners only with the information necessary to verify and track your rewards.\n\nWe do not sell your information under any circumstances.",
   "privacy_point1_title": "Privacy Policy",
   "privacy_point1_body": "This document aims to clarify how wffrhasah manages, collects, uses, and discloses personal data belonging to you and users of our website, applications, software, and other platforms.\n\nWe conduct our business in accordance with applicable data protection laws, and we have implemented additional measures to protect your personal information. Your continued use of our services constitutes your consent to abide by this privacy policy as updated from time to time.",
@@ -177,7 +177,7 @@
   "privacy_point5_title": "Security of Personal Data",
   "privacy_point5_body": "We implement strict measures to protect your data, including:\n\nUsing 128-bit encrypted SSL connection.\nStoring data on secure servers.\nRestricting access to information.\nApplying strict verification mechanisms.\nDestroying data when not needed.",
   "privacy_point6_title": "Use of Personal Data",
-  "privacy_point6_body": "We do not sell or trade your personal data. We use it to:\n\n1) To manage services\nTo fulfill orders, track transactions, add cashback, and provide offers and rewards.\n\n2) To improve services\nAnalyze complaints, improve performance, customize content, and send relevant ads.\n\n3) Customer Service\nResponding to inquiries and providing support.\n\n4) Security and Compliance\nFraud prevention and compliance with regulations and laws.\n\n5) Job Applications\nProcessing job applications and managing employment records.\n\nWe retain data only for the period necessary legally or operationally.",
+  "privacy_point6_body": "We do not sell or trade your personal data. We use it to:\n\n1) To manage services\nTo fulfill orders, track transactions, and provide offers and rewards.\n\n2) To improve services\nAnalyze complaints, improve performance, customize content, and send relevant ads.\n\n3) Customer Service\nResponding to inquiries and providing support.\n\n4) Security and Compliance\nFraud prevention and compliance with regulations and laws.\n\n5) Job Applications\nProcessing job applications and managing employment records.\n\nWe retain data only for the period necessary legally or operationally.",
   "privacy_point7_title": "Sharing Personal Data",
   "privacy_point7_body": "We may share your data with:\n\nOur partners and service providers.\nInvestors or parties involved in acquisition or merger deals.\nGovernment or regulatory authorities upon request.",
   "privacy_point8_title": "Newsletters",
@@ -189,7 +189,7 @@
   "privacy_point11_title": "Your Rights to Access and Withdraw Consent",
   "privacy_point11_body": "You can request access to your data or withdraw your consent at any time via the email above.\nWithdrawal of consent may result in our inability to provide certain services.",
   "privacy_point12_title": "Deletion of Personal Data",
-  "privacy_point12_body": "To request deletion of your account and data, contact us from your registered email.\n\nPlease note:\n\nYou will lose any remaining cashback.\nAll your personal data will be deleted.\nWe will keep transaction records for auditing purposes.\nYou will not be able to log in again.",
+  "privacy_point12_body": "To request deletion of your account and data, contact us from your registered email.\n\nPlease note:\n\nAll your personal data will be deleted.\nWe will keep transaction records for auditing purposes.\nYou will not be able to log in again.",
   "privacy_point13_title": "Changes",
   "privacy_point13_body": "wffrhasah reserves the right to modify the policy at any time, and updates will be posted on the site.",
   "privacy_point14_title": "Governing Law",
@@ -348,5 +348,9 @@
   "footer_about_text": "Your first platform for the best offers and discounts from your favorite stores. Save money and enjoy a smarter shopping experience.",
   "x_platform": "X (formerly Twitter)",
   "instagram_platform": "Instagram",
-  "tiktok_platform": "TikTok"
+  "tiktok_platform": "TikTok",
+  "share_text": "Share and save with the Wffrha Sah app!",
+  "account_deleted": "Account deleted",
+  "error_loading_data": "Something went wrong while loading data",
+  "show_all_offers": "All offers"
 }

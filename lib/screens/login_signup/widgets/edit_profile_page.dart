@@ -4,6 +4,7 @@ import 'package:wffrhasah/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'snackbar.dart';
+import '../../../web_widgets/web_i18n.dart';
 
 class EditProfilePage extends StatefulWidget {
   const EditProfilePage({super.key});
@@ -92,7 +93,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
     final user = _sb.auth.currentUser;
     if (user == null) {
-      showSnackBar(context, 'يجب تسجيل الدخول أولاً', isError: true);
+      showSnackBar(
+          context, webText(context, 'يجب تسجيل الدخول أولاً', 'Sign in first'),
+          isError: true);
       return;
     }
 
@@ -141,7 +144,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     } catch (e) {
       debugPrint('EditProfilePage: Error updating profile: $e');
       if (!mounted) return;
-      showSnackBar(context, 'خطأ: $e', isError: true);
+      showSnackBar(context, webText(context, 'خطأ: $e', 'Error: $e'),
+          isError: true);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -250,7 +254,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   Icons.person_outline,
                 ),
                 validator: (v) {
-                  if (v == null || v.trim().isEmpty) return 'هذا الحقل مطلوب';
+                  if (v == null || v.trim().isEmpty) {
+                    return webText(
+                        context, 'هذا الحقل مطلوب', 'This field is required');
+                  }
                   return null;
                 },
               ),
@@ -462,7 +469,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
     } catch (e) {
       debugPrint('Error deleting account: $e');
       if (mounted) {
-        showSnackBar(context, 'فشل حذف الحساب: $e', isError: true);
+        showSnackBar(
+            context,
+            webText(context, 'فشل حذف الحساب: $e',
+                "Couldn't delete the account: $e"),
+            isError: true);
       }
     } finally {
       if (mounted) setState(() => _loading = false);

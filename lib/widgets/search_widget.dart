@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../constants.dart';
+import '../web_widgets/web_i18n.dart';
 
 class SearchWidget extends StatefulWidget {
   final String hintText;
@@ -180,7 +181,7 @@ class _SearchWidgetState extends State<SearchWidget> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      child: const Text('إلغاء'),
+                      child: Text(webText(context, 'إلغاء', 'Cancel')),
                     ),
                   )
                 : const SizedBox.shrink(),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../utils/expiry.dart';
 
@@ -129,22 +130,28 @@ class HomeDataService {
   static Future<List<Map<String, dynamic>>> fetchPublicCoupons({
     int? limit,
     bool forceRefresh = false,
+    Set<String>? storeKeys,
   }) async {
+    if (storeKeys?.isEmpty ?? false) return const [];
+
+    final useCache = limit == null && storeKeys == null;
     if (!forceRefresh &&
-        limit == null &&
+        useCache &&
         _publicCouponsCache != null &&
         _isFresh(_publicCouponsCacheTime)) {
       return _publicCouponsCache!;
     }
 
-    var query = _supabase
-        .from('coupons')
-        .select()
-        .eq('approval_status', 'approved')
-        .order('created_at', ascending: false);
-    final rows = await _loadRows(limit == null ? query : query.limit(limit));
+    var query =
+        _supabase.from('coupons').select().eq('approval_status', 'approved');
+    if (storeKeys != null) {
+      query = query.inFilter('store_id', storeKeys.toList());
+    }
+    final ordered = query.order('created_at', ascending: false);
+    final rows =
+        await _loadRows(limit == null ? ordered : ordered.limit(limit));
 
-    if (limit == null) {
+    if (useCache) {
       _publicCouponsCache = rows;
       _publicCouponsCacheTime = DateTime.now();
     }
@@ -232,38 +239,38 @@ class HomeDataService {
     return rows;
   }
 
-  static Future<List<Map<String, dynamic>>> fetchCouponOfTheDay({
-    int limit = 1,
-  }) async {
-    try {
-      final events = await _loadRows(_supabase
-          .from('analytics_events')
-          .select('item_id')
-          .eq('event_type', 'store_click')
-          .eq('item_type', 'coupon'));
-      final counts = <String, int>{};
-      for (final event in events) {
-        final id = (event['item_id'] ?? '').toString().trim();
-        if (id.isNotEmpty) counts[id] = (counts[id] ?? 0) + 1;
+  /// كوبون واحد من الأكثر نسخًا، يتغيّر كل يوم وهو نفسه لجميع المستخدمين.
+  static Future<List<Map<String, dynamic>>> fetchCouponOfTheDay() async {
+    var rows = await _fetchMostCopiedCouponsByRpc(24);
+    if (rows.isEmpty) rows = await fetchPublicCoupons();
+    final coupon = couponOfTheDay(rows, DateTime.now());
+    return _withCouponStoreNames([if (coupon != null) coupon]);
+  }
+
+  /// الاختيار من رقم الكوبون والتاريخ فقط، فلا يتأثر بتغيّر ترتيب الكوبونات
+  /// خلال اليوم. ونصف الكوبونات للأيام الزوجية ونصفها للفردية، فلا يتكرر
+  /// الكوبون في يومين متتاليين.
+  @visibleForTesting
+  static Map<String, dynamic>? couponOfTheDay(
+    List<Map<String, dynamic>> rows,
+    DateTime now,
+  ) {
+    if (rows.isEmpty) return null;
+    // يبدأ اليوم عند منتصف الليل بتوقيت السعودية.
+    final day =
+        now.toUtc().add(const Duration(hours: 3)).millisecondsSinceEpoch ~/
+            Duration.millisecondsPerDay;
+    int hash(Map<String, dynamic> row, int seed) {
+      var h = seed;
+      for (final unit in '${row['id']}'.codeUnits) {
+        h = (h * 31 + unit) % 1000003;
       }
-      final ids = counts.keys.toList()
-        ..sort((a, b) => (counts[b] ?? 0).compareTo(counts[a] ?? 0));
-      if (ids.isEmpty) {
-        return await _withCouponStoreNames(
-            (await fetchPublicCoupons(limit: limit)).take(limit).toList());
-      }
-      final rows = await _loadRows(_supabase
-          .from('coupons')
-          .select()
-          .eq('approval_status', 'approved')
-          .inFilter('id', ids.take(20).toList()));
-      rows.sort((a, b) => (counts[(b['id'] ?? '').toString()] ?? 0)
-          .compareTo(counts[(a['id'] ?? '').toString()] ?? 0));
-      return await _withCouponStoreNames(rows.take(limit).toList());
-    } catch (_) {
-      return _withCouponStoreNames(
-          (await fetchPublicCoupons(limit: limit)).take(limit).toList());
+      return h * h % 1000003;
     }
+
+    final turn = rows.where((row) => hash(row, 0) % 2 == day % 2).toList();
+    return (turn.isEmpty ? rows : turn)
+        .reduce((a, b) => hash(a, day) <= hash(b, day) ? a : b);
   }
 
   static Future<List<Map<String, dynamic>>> _withCouponStoreNames(

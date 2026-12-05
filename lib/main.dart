@@ -156,7 +156,9 @@ class _MyAppState extends State<MyApp> {
 
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'وفرها صح',
+      title: localeProvider.locale.languageCode == 'ar'
+          ? 'وفرها صح'
+          : 'Wffrha Sah',
       debugShowCheckedModeBanner: false,
       theme: themeProvider.getTheme,
       locale: localeProvider.locale,

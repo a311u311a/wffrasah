@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import '../constants.dart';
 import '../localization/app_localizations.dart';
 import '../widgets/loading_indicator.dart';
+import '../web_widgets/web_i18n.dart';
 
 class NotificationsHistoryScreen extends StatelessWidget {
   const NotificationsHistoryScreen({super.key});
@@ -48,8 +49,9 @@ class NotificationsHistoryScreen extends StatelessWidget {
                 }).toList()),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const CustomLoadingIndicator(
-              message: 'جاري تحميل الإشعارات',
+            return CustomLoadingIndicator(
+              message: webText(
+                  context, 'جاري تحميل الإشعارات', 'Loading notifications'),
             );
           }
 

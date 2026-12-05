@@ -11,6 +11,7 @@ import '../screens/admin/admin_screen.dart';
 import '../widgets/bottom_navigation_bar.dart';
 import '../screens/login_signup/widgets/snackbar.dart';
 import '../Password Forgot/forgot_password.dart';
+import '../web_widgets/web_i18n.dart';
 
 class SignIn extends StatefulWidget {
   const SignIn({super.key});
@@ -122,7 +123,8 @@ class _SignInState extends State<SignIn> {
     if (email.isEmpty || pass.isEmpty) {
       showSnackBar(
         context,
-        "يرجى إدخال البريد الإلكتروني وكلمة المرور",
+        webText(context, "يرجى إدخال البريد الإلكتروني وكلمة المرور",
+            'Enter your email and password'),
         isError: true,
       );
       return;
@@ -144,7 +146,9 @@ class _SignInState extends State<SignIn> {
       showSnackBar(context, e.message, isError: true);
     } catch (e) {
       if (!mounted) return;
-      showSnackBar(context, 'فشل تسجيل الدخول: $e', isError: true);
+      showSnackBar(context,
+          webText(context, 'فشل تسجيل الدخول: $e', 'Sign in failed: $e'),
+          isError: true);
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
@@ -172,7 +176,11 @@ class _SignInState extends State<SignIn> {
       showSnackBar(context, e.message, isError: true);
     } catch (e) {
       if (!mounted) return;
-      showSnackBar(context, 'فشل تسجيل الدخول عبر جوجل: $e', isError: true);
+      showSnackBar(
+          context,
+          webText(context, 'فشل تسجيل الدخول عبر جوجل: $e',
+              'Google sign in failed: $e'),
+          isError: true);
     } finally {
       if (mounted) setState(() => isLoading = false);
     }

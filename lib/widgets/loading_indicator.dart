@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../web_widgets/web_i18n.dart';
 
 class CustomLoadingIndicator extends StatefulWidget {
   final String? message;
@@ -38,7 +39,7 @@ class _CustomLoadingIndicatorState extends State<CustomLoadingIndicator>
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: widget.message ?? 'جاري التحميل',
+      label: widget.message ?? webText(context, 'جاري التحميل', 'Loading'),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxHeight = constraints.maxHeight;
@@ -115,7 +116,7 @@ class _SkeletonMiniCard extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: webTextDirection(context),
         child: Row(
           children: [
             _SkeletonBlock(
@@ -178,7 +179,7 @@ class _SkeletonCard extends StatelessWidget {
         ],
       ),
       child: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: webTextDirection(context),
         child: Row(
           children: [
             _SkeletonBlock(

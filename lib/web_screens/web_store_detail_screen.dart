@@ -32,6 +32,13 @@ class WebStoreDetailScreen extends StatefulWidget {
 
 class _WebStoreDetailScreenState extends State<WebStoreDetailScreen>
     with SingleTickerProviderStateMixin {
+  /// اسم المتجر بلغة الواجهة حتى بعد تبديلها والصفحة مفتوحة.
+  String get _storeName {
+    final name =
+        webText(context, widget.store.nameAr, widget.store.nameEn).trim();
+    return name.isEmpty ? widget.store.name : name;
+  }
+
   final _supabase = Supabase.instance.client;
 
   List<Coupon> _coupons = [];
@@ -278,7 +285,7 @@ class _WebStoreDetailScreenState extends State<WebStoreDetailScreen>
           const SizedBox(height: 20),
           // Store Name
           Text(
-            widget.store.name,
+            _storeName,
             style: TextStyle(
               fontSize: ResponsiveLayout.isDesktop(context) ? 42 : 32,
               fontWeight: FontWeight.w900,
@@ -469,7 +476,7 @@ class _WebStoreDetailScreenState extends State<WebStoreDetailScreen>
           itemBuilder: (context, index) {
             return WebCouponCard(
               coupon: _coupons[index],
-              storeName: widget.store.name,
+              storeName: _storeName,
             );
           },
         );
@@ -537,7 +544,7 @@ class _WebStoreDetailScreenState extends State<WebStoreDetailScreen>
           itemBuilder: (context, index) {
             return WebOfferCard(
               offer: _offers[index],
-              storeName: widget.store.name,
+              storeName: _storeName,
               storeImage: widget.store.image, // ✅ إضافة شعار المتجر
             );
           },

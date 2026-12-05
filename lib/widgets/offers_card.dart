@@ -13,6 +13,7 @@ import '../providers/favorites_provider.dart';
 import '../localization/app_localizations.dart';
 import '../services/analytics_service.dart';
 import 'app_responsive.dart';
+import '../web_widgets/web_i18n.dart';
 
 class OffersCard extends StatefulWidget {
   final Offer offer;
@@ -372,8 +373,9 @@ class _OffersCardState extends State<OffersCard> {
     final lines = [
       if (storeName.isNotEmpty) storeName,
       if (description.isNotEmpty) description,
-      if (code.isNotEmpty) 'كود الخصم: $code',
-      if (link.isNotEmpty) 'الرابط: $link',
+      if (code.isNotEmpty)
+        webText(context, 'كود الخصم: $code', 'Coupon code: $code'),
+      if (link.isNotEmpty) webText(context, 'الرابط: $link', 'Link: $link'),
     ];
 
     await SharePlus.instance.share(ShareParams(text: lines.join('\n')));
@@ -475,7 +477,7 @@ class _OfferTypeBadge extends StatelessWidget {
           ),
           SizedBox(width: 6 * scale),
           Text(
-            'عرض',
+            webText(context, 'عرض', 'Offer'),
             style: TextStyle(
               color: Constants.primaryColor,
               fontWeight: FontWeight.w800,
@@ -569,7 +571,7 @@ class _OfferMetaStrip extends StatelessWidget {
           ),
           SizedBox(width: 7 * scale),
           Text(
-            'عرض',
+            webText(context, 'عرض', 'Offer'),
             style: TextStyle(
               color: Constants.primaryColor,
               fontSize: 13.5 * scale,

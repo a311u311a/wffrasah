@@ -21,6 +21,8 @@ import 'privacy_screen.dart';
 import 'faq_screen.dart';
 import 'notifications_history_screen.dart';
 import 'my_activity_screen.dart';
+import 'cashback_wallet_screen.dart';
+import '../services/cashback_service.dart';
 
 bool get _supportsNotificationPermissionCheck =>
     !kIsWeb &&
@@ -497,10 +499,48 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
               ),
               const SizedBox(height: 14),
               _buildMyActivityButton(context, localizations),
+              if (CashbackService.isActive) ...[
+                const SizedBox(height: 10),
+                _buildCashbackWalletButton(context),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCashbackWalletButton(BuildContext context) {
+    final isArabic = AppLocalizations.of(context)?.locale.languageCode != 'en';
+    return SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: OutlinedButton.icon(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => const CashbackWalletScreen()),
+          );
+        },
+        icon: Icon(Icons.account_balance_wallet_rounded,
+            color: Constants.primaryColor),
+        label: Text(
+          isArabic ? 'محفظة الكاش باك 🤑' : 'Cashback Wallet 🤑',
+          style: TextStyle(
+            fontFamily: 'Tajawal',
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: Constants.primaryColor,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: Constants.primaryColor, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
     );
   }
 
