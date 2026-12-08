@@ -1,11 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../constants.dart';
 import '../screens/login_signup/widgets/snackbar.dart';
 import '../services/notification_service.dart';
 
-/// Opens a preview of the push notification for a coupon. The admin can tweak
-/// the title and body, then press "إرسال" to push it to every user.
+/// Opens a preview of the notification for a coupon. The admin can tweak the
+/// title, body and image, then either push it to every user ("إرسال") or show
+/// it inside the app as an in-app popup ("إرسال داخل التطبيق").
 Future<void> showSendCouponNotificationDialog(
   BuildContext context, {
   required String storeName,
@@ -42,12 +47,17 @@ class _SendCouponNotificationDialogState
     extends State<_SendCouponNotificationDialog> {
   late final TextEditingController _titleCtrl;
   late final TextEditingController _bodyCtrl;
+  final ImagePicker _picker = ImagePicker();
   bool _sending = false;
 
-  String? get _image {
-    final url = widget.imageUrl?.trim() ?? '';
-    return url.isEmpty ? null : url;
-  }
+  /// Image already online (the coupon's image, or the last uploaded pick).
+  String? _imageUrl;
+
+  /// Image picked from the device and not uploaded yet.
+  XFile? _pickedFile;
+  Uint8List? _pickedBytes;
+
+  bool get _hasImage => _pickedBytes != null || _imageUrl != null;
 
   @override
   void initState() {
@@ -56,6 +66,43 @@ class _SendCouponNotificationDialogState
         text: NotificationService.newCouponTitle(widget.storeName));
     _bodyCtrl = TextEditingController(
         text: NotificationService.newCouponBody(widget.description));
+    final url = widget.imageUrl?.trim() ?? '';
+    _imageUrl = url.isEmpty ? null : url;
+  }
+
+  Future<void> _pickImage() async {
+    final file =
+        await _picker.pickImage(source: ImageSource.gallery, imageQuality: 80);
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _pickedFile = file;
+      _pickedBytes = bytes;
+    });
+  }
+
+  void _removeImage() => setState(() {
+        _pickedFile = null;
+        _pickedBytes = null;
+        _imageUrl = null;
+      });
+
+  /// Uploads a newly picked image (once) and returns the URL to send.
+  Future<String?> _resolveImageUrl() async {
+    final file = _pickedFile;
+    final bytes = _pickedBytes;
+    if (file == null || bytes == null) return _imageUrl;
+
+    final ext = file.name.contains('.') ? file.name.split('.').last : 'jpg';
+    final path = 'notifications/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final storage = Supabase.instance.client.storage.from('notifications');
+    await storage.uploadBinary(path, bytes);
+    final url = storage.getPublicUrl(path);
+    _imageUrl = url;
+    _pickedFile = null;
+    _pickedBytes = null;
+    return url;
   }
 
   @override
@@ -65,7 +112,7 @@ class _SendCouponNotificationDialogState
     super.dispose();
   }
 
-  Future<void> _send() async {
+  Future<void> _send({required bool inApp}) async {
     final title = _titleCtrl.text.trim();
     final body = _bodyCtrl.text.trim();
     if (title.isEmpty || body.isEmpty) {
@@ -74,20 +121,39 @@ class _SendCouponNotificationDialogState
     }
 
     setState(() => _sending = true);
-    final result = await NotificationService.sendPushNotificationDetailed(
-      title: title,
-      body: body,
-      imageUrl: _image,
-    );
+    String? error;
+    try {
+      final imageUrl = await _resolveImageUrl();
+      if (inApp) {
+        await Supabase.instance.client.from('notifications').insert({
+          'title': title,
+          'body': body,
+          'image_url': imageUrl,
+          'is_broadcast': true,
+        });
+      } else {
+        final result = await NotificationService.sendPushNotificationDetailed(
+          title: title,
+          body: body,
+          imageUrl: imageUrl,
+        );
+        if (!result.success) error = result.message ?? '';
+      }
+    } catch (e) {
+      error = e.toString();
+    }
     if (!mounted) return;
     setState(() => _sending = false);
 
-    if (result.success) {
+    if (error == null) {
       Navigator.pop(context);
-      showSnackBar(context, 'تم إرسال الإشعار لجميع المستخدمين ✅');
+      showSnackBar(
+          context,
+          inApp
+              ? 'تم إرسال الإشعار داخل التطبيق ✅'
+              : 'تم إرسال الإشعار لجميع المستخدمين ✅');
     } else {
-      showSnackBar(context, 'فشل الإرسال: ${result.message ?? ''}',
-          isError: true);
+      showSnackBar(context, 'فشل الإرسال: $error', isError: true);
     }
   }
 
@@ -113,7 +179,27 @@ class _SendCouponNotificationDialogState
                         fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
                 _preview(),
-                const SizedBox(height: 18),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: _sending ? null : _pickImage,
+                      icon: const Icon(Icons.image_outlined, size: 18),
+                      label: Text(_hasImage ? 'تغيير الصورة' : 'إضافة صورة'),
+                    ),
+                    if (_hasImage) ...[
+                      const SizedBox(width: 8),
+                      TextButton.icon(
+                        onPressed: _sending ? null : _removeImage,
+                        style: TextButton.styleFrom(
+                            foregroundColor: Colors.redAccent),
+                        icon: const Icon(Icons.delete_outline, size: 18),
+                        label: const Text('حذف الصورة'),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 14),
                 TextField(
                   controller: _titleCtrl,
                   enabled: !_sending,
@@ -136,7 +222,9 @@ class _SendCouponNotificationDialogState
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text('سيصل الإشعار لجميع المستخدمين حتى لو كان التطبيق مغلقًا.',
+                Text(
+                    '«إرسال»: إشعار يصل لجميع المستخدمين حتى لو كان التطبيق مغلقًا.\n'
+                    '«داخل التطبيق»: نافذة تظهر لمن يفتح التطبيق وتُحفظ في قائمة الإشعارات.',
                     style: TextStyle(fontSize: 12, color: Colors.grey[600])),
               ],
             ),
@@ -147,10 +235,15 @@ class _SendCouponNotificationDialogState
             onPressed: _sending ? null : () => Navigator.pop(context),
             child: const Text('إلغاء'),
           ),
+          OutlinedButton.icon(
+            onPressed: _sending ? null : () => _send(inApp: true),
+            icon: const Icon(Icons.phone_android_rounded, size: 18),
+            label: const Text('داخل التطبيق'),
+          ),
           FilledButton.icon(
             style: FilledButton.styleFrom(
                 backgroundColor: Constants.primaryColor),
-            onPressed: _sending ? null : _send,
+            onPressed: _sending ? null : () => _send(inApp: false),
             icon: _sending
                 ? const SizedBox(
                     width: 16,
@@ -203,17 +296,24 @@ class _SendCouponNotificationDialogState
           const SizedBox(height: 4),
           Text(body.isEmpty ? 'النص' : body,
               style: TextStyle(fontSize: 13, color: Colors.grey[800])),
-          if (_image != null) ...[
+          if (_hasImage) ...[
             const SizedBox(height: 10),
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                _image!,
-                height: 140,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
+              child: _pickedBytes != null
+                  ? Image.memory(
+                      _pickedBytes!,
+                      height: 140,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                    )
+                  : Image.network(
+                      _imageUrl!,
+                      height: 140,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
             ),
           ],
         ],
