@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -8,12 +9,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../web_widgets/admin_section_chrome.dart';
 import '../constants.dart';
 import '../models/coupon.dart';
+import '../services/notification_service.dart';
 import '../screens/login_signup/widgets/snackbar.dart';
 import '../web_widgets/responsive_layout.dart';
 import '../web_widgets/web_navigation_bar.dart';
 import '../web_widgets/web_footer.dart';
 import '../web_widgets/web_i18n.dart';
 import '../utils/expiry.dart';
+import '../widgets/send_coupon_notification_dialog.dart';
 
 /// صفحة إدارة الكوبونات على الويب
 class WebAdminCouponsScreen extends StatefulWidget {
@@ -1176,6 +1179,15 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
 
       if (_editingId == null) {
         await _sb.from('coupons').insert(payload);
+        if (_selectedIsActive) {
+          unawaited(
+            NotificationService.notifyAllUsersNewCoupon(
+              storeName: _selectedStoreName ?? '',
+              description: _couponDescArCtrl.text,
+              imageUrl: finalImageUrl,
+            ),
+          );
+        }
       } else {
         await _sb.from('coupons').update(payload).eq('id', _editingId!);
       }
@@ -1893,6 +1905,17 @@ class _WebAdminCouponsScreenState extends State<WebAdminCouponsScreen> {
               children: [
                 _expiryBadge(expiryDate),
                 const Spacer(),
+                IconButton(
+                  tooltip: webText(context, 'إرسال إشعار', 'Send notification'),
+                  onPressed: () => showSendCouponNotificationDialog(
+                    context,
+                    storeName: storeName,
+                    description: description,
+                    imageUrl: image,
+                  ),
+                  icon: Icon(Icons.notifications_active_outlined,
+                      color: Constants.primaryColor),
+                ),
                 IconButton(
                   tooltip: webText(context, 'تعديل', 'Edit'),
                   onPressed: () => _openAddOrEditDialog(coupon: coupon),

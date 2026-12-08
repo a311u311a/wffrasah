@@ -447,6 +447,33 @@ class NotificationService {
     }
   }
 
+  /// Push a "new coupon" notification to every user (FCM topic `all`).
+  /// Delivered by the OS even when the app is closed. Push only: no row in
+  /// the `notifications` table, so no in-app popup is shown.
+  static Future<PushNotificationResult> notifyAllUsersNewCoupon({
+    required String storeName,
+    String? description,
+    String? imageUrl,
+  }) async {
+    final result = await sendPushNotificationDetailed(
+      title: newCouponTitle(storeName),
+      body: newCouponBody(description),
+      imageUrl: imageUrl,
+    );
+    debugPrint('New coupon push result: ${result.success} ${result.message}');
+    return result;
+  }
+
+  static String newCouponTitle(String storeName) {
+    final name = storeName.trim();
+    return name.isEmpty ? '🎉 كود خصم جديد' : '🎉 كود خصم جديد في $name';
+  }
+
+  static String newCouponBody(String? description) {
+    final desc = description?.trim() ?? '';
+    return desc.isNotEmpty ? desc : 'اكتشف كود الخصم الجديد الآن';
+  }
+
   static Future<PushNotificationResult> notifyFavoriteStoreFollowers({
     required String couponId,
     required String storeId,

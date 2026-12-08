@@ -10,6 +10,7 @@ import '../../models/coupon.dart';
 import '../../services/notification_service.dart';
 import '../login_signup/widgets/snackbar.dart';
 import '../../utils/expiry.dart';
+import '../../widgets/send_coupon_notification_dialog.dart';
 
 class AdminCouponsScreen extends StatefulWidget {
   const AdminCouponsScreen({super.key});
@@ -1101,12 +1102,11 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
             .select('id')
             .maybeSingle();
         final couponId = inserted?['id']?.toString() ?? '';
-        if (couponId.isNotEmpty) {
+        if (couponId.isNotEmpty && _selectedIsActive) {
           unawaited(
-            NotificationService.notifyFavoriteStoreFollowers(
-              couponId: couponId,
-              storeId: _selectedStoreId ?? '',
+            NotificationService.notifyAllUsersNewCoupon(
               storeName: storeNameAr,
+              description: _couponDescArCtrl.text,
               imageUrl: finalImageUrl,
             ),
           );
@@ -1547,6 +1547,19 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              IconButton(
+                  tooltip: 'إرسال إشعار',
+                  icon: Icon(Icons.notifications_active_outlined,
+                      color: Constants.primaryColor),
+                  onPressed: () => showSendCouponNotificationDialog(
+                        context,
+                        storeName: name.toString(),
+                        description: (data['description_ar'] ??
+                                data['description'] ??
+                                '')
+                            .toString(),
+                        imageUrl: image?.toString(),
+                      )),
               IconButton(
                   icon: Icon(Icons.edit_note_rounded,
                       color: Colors.blueGrey[400]),
