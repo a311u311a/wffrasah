@@ -528,51 +528,81 @@ class NotificationService {
 
   static void _showNotificationDialog(
       BuildContext context, String title, String body, String? imageUrl) {
+    final hasImage = imageUrl != null && imageUrl.isNotEmpty;
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Column(
+      builder: (ctx) {
+        // Images are shown at TikTok's 9:16 (1080x1920), capped at ~60% of
+        // the screen height so the text and close button stay visible.
+        final imageHeight = MediaQuery.of(ctx).size.height * 0.6;
+        final imageWidth = imageHeight * 9 / 16;
+        final content = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (imageUrl != null && imageUrl.isNotEmpty)
-              ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
-                child: Image.network(
-                  imageUrl,
-                  width: double.infinity,
-                  height: 200,
-                  fit: BoxFit.cover,
-                  errorBuilder: (c, e, s) => Container(
-                    height: 150,
-                    color: Colors.grey[200],
-                    child: const Icon(Icons.broken_image,
-                        size: 50, color: Colors.grey),
+            if (hasImage)
+              Stack(
+                children: [
+                  ClipRRect(
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(20)),
+                    child: AspectRatio(
+                      aspectRatio: 9 / 16,
+                      child: Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (c, e, s) => Container(
+                          color: Colors.grey[200],
+                          child: const Icon(Icons.broken_image,
+                              size: 50, color: Colors.grey),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  PositionedDirectional(
+                    top: 8,
+                    end: 8,
+                    child: Material(
+                      color: Colors.black45,
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => Navigator.pop(ctx),
+                        child: const Padding(
+                          padding: EdgeInsets.all(6),
+                          child:
+                              Icon(Icons.close, size: 18, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: hasImage
+                  ? const EdgeInsets.fromLTRB(14, 12, 14, 14)
+                  : const EdgeInsets.all(20),
               child: Column(
                 children: [
                   Text(
                     title,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                      fontSize: hasImage ? 16 : 18,
                       color: Constants.primaryColor,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: hasImage ? 6 : 10),
                   Text(
                     body,
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey[700], fontSize: 14),
+                    maxLines: hasImage ? 3 : null,
+                    overflow: hasImage ? TextOverflow.ellipsis : null,
+                    style: TextStyle(
+                        color: Colors.grey[700], fontSize: hasImage ? 13 : 14),
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: hasImage ? 12 : 20),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -582,7 +612,8 @@ class NotificationService {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(
+                            vertical: hasImage ? 10 : 12),
                       ),
                       child: Text(
                         webText(context, 'إغلاق', 'Close'),
@@ -594,8 +625,22 @@ class NotificationService {
               ),
             ),
           ],
-        ),
-      ),
+        );
+        return Dialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          clipBehavior: Clip.antiAlias,
+          insetPadding: hasImage
+              ? const EdgeInsets.symmetric(horizontal: 24, vertical: 16)
+              : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+          child: hasImage
+              ? SizedBox(
+                  width: imageWidth,
+                  child: SingleChildScrollView(child: content),
+                )
+              : content,
+        );
+      },
     );
   }
 }

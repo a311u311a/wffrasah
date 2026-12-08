@@ -199,6 +199,9 @@ class _SendCouponNotificationDialogState
                     ],
                   ],
                 ),
+                const SizedBox(height: 4),
+                Text('المقاس المناسب 1080×1920',
+                    style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                 const SizedBox(height: 14),
                 TextField(
                   controller: _titleCtrl,
@@ -298,22 +301,25 @@ class _SendCouponNotificationDialogState
               style: TextStyle(fontSize: 13, color: Colors.grey[800])),
           if (_hasImage) ...[
             const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: _pickedBytes != null
-                  ? Image.memory(
-                      _pickedBytes!,
-                      height: 140,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                    )
-                  : Image.network(
-                      _imageUrl!,
-                      height: 140,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
+            // Same 9:16 frame the in-app popup uses (TikTok size 1080x1920).
+            Center(
+              child: SizedBox(
+                width: 180,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: AspectRatio(
+                    aspectRatio: 9 / 16,
+                    child: _pickedBytes != null
+                        ? Image.memory(_pickedBytes!, fit: BoxFit.cover)
+                        : Image.network(
+                            _imageUrl!,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                Container(color: Colors.grey[200]),
+                          ),
+                  ),
+                ),
+              ),
             ),
           ],
         ],
