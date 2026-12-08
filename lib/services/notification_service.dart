@@ -533,27 +533,30 @@ class NotificationService {
       context: context,
       barrierDismissible: false,
       builder: (ctx) {
-        // Images are shown at TikTok's 9:16 (1080x1920), capped at ~60% of
-        // the screen height so the text and close button stay visible.
-        final imageHeight = MediaQuery.of(ctx).size.height * 0.6;
-        final imageWidth = imageHeight * 9 / 16;
+        // The image keeps its own aspect ratio: never cropped or enlarged,
+        // only shrunk when it is larger than the dialog (max ~60% of the
+        // screen height so the text and close button stay visible).
+        final maxImageHeight = MediaQuery.of(ctx).size.height * 0.6;
         final content = Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (hasImage)
               Stack(
+                alignment: Alignment.topCenter,
                 children: [
-                  ClipRRect(
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(20)),
-                    child: AspectRatio(
-                      aspectRatio: 9 / 16,
-                      child: Image.network(
-                        imageUrl,
-                        fit: BoxFit.cover,
-                        errorBuilder: (c, e, s) => Container(
-                          color: Colors.grey[200],
-                          child: const Icon(Icons.broken_image,
+                  Container(
+                    width: double.infinity,
+                    color: Colors.grey[100],
+                    alignment: Alignment.center,
+                    constraints: BoxConstraints(maxHeight: maxImageHeight),
+                    child: Image.network(
+                      imageUrl,
+                      fit: BoxFit.contain,
+                      errorBuilder: (c, e, s) => Container(
+                        height: 150,
+                        color: Colors.grey[200],
+                        child: const Center(
+                          child: Icon(Icons.broken_image,
                               size: 50, color: Colors.grey),
                         ),
                       ),
@@ -634,8 +637,8 @@ class NotificationService {
               ? const EdgeInsets.symmetric(horizontal: 24, vertical: 16)
               : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
           child: hasImage
-              ? SizedBox(
-                  width: imageWidth,
+              ? ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 380),
                   child: SingleChildScrollView(child: content),
                 )
               : content,

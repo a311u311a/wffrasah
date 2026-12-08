@@ -200,7 +200,7 @@ class _SendCouponNotificationDialogState
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text('المقاس المناسب 1080×1920',
+                Text('تظهر الصورة بمقاسها الأصلي كاملة بدون قص',
                     style: TextStyle(fontSize: 12, color: Colors.grey[600])),
                 const SizedBox(height: 14),
                 TextField(
@@ -301,23 +301,20 @@ class _SendCouponNotificationDialogState
               style: TextStyle(fontSize: 13, color: Colors.grey[800])),
           if (_hasImage) ...[
             const SizedBox(height: 10),
-            // Same 9:16 frame the in-app popup uses (TikTok size 1080x1920).
+            // Same as the in-app popup: original aspect ratio, no cropping.
             Center(
-              child: SizedBox(
-                width: 180,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 320),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: AspectRatio(
-                    aspectRatio: 9 / 16,
-                    child: _pickedBytes != null
-                        ? Image.memory(_pickedBytes!, fit: BoxFit.cover)
-                        : Image.network(
-                            _imageUrl!,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
-                                Container(color: Colors.grey[200]),
-                          ),
-                  ),
+                  child: _pickedBytes != null
+                      ? Image.memory(_pickedBytes!, fit: BoxFit.contain)
+                      : Image.network(
+                          _imageUrl!,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) =>
+                              Container(height: 120, color: Colors.grey[200]),
+                        ),
                 ),
               ),
             ),
